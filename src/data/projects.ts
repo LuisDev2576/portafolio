@@ -18,6 +18,7 @@ export type Project = {
   action: string;
   duration: string;
   transcript: string;
+  featuredVideo?: { title: string; src: string };
   slides: Slide[];
   demoNote: string;
   demoDetail?: string;
@@ -97,9 +98,13 @@ export const projects: Project[] = [
       'Representé las piezas en el navegador con Three.js y WebGL. Cada cambio de tamaño, tejido o color se refleja en la pulsera sin salir del editor.',
     tech: ['TypeScript', 'Three.js', 'WebGL', 'Firebase'],
     action: 'Probar acabados',
-    duration: '0:09',
+    duration: '0:55',
+    featuredVideo: {
+      title: 'De la inspiración a la foto',
+      src: '/media/aurea-studio/recorrido.mp4?v=fc77b52e',
+    },
     transcript:
-      'Una pulsera de ejemplo cambia entre tres acabados metálicos con el mismo encuadre y luego se muestra sobre fondo claro.',
+      'En el editor de Áurea, la pulsera Carmín pasa de roja a azul. Se cambia la inicial del dije, se añaden dos balines y se gira la pieza en 3D. En el estudio se coloca sobre travertino y lino, se ajusta la iluminación y se genera una foto de producto. El video tiene música y efectos de sonido, sin narración.',
     demoNote:
       'Simulación de materiales para el portafolio. La disponibilidad real se consulta en Áurea.',
     demoDetail:

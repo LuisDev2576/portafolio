@@ -382,6 +382,26 @@ main {
   border-radius: 50%;
   background: #a59b8c;
 }
+.tile {
+  position: relative;
+}
+.tile-body {
+  display: block;
+}
+.tile-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius);
+}
+.tile-body:focus-visible {
+  outline: none;
+}
+.tile-body:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
 .tile h3 {
   margin-top: 1.6cqw;
   font-size: clamp(1.15rem, 2.32cqw, 1.55rem);

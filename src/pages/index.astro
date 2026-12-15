@@ -2,6 +2,7 @@
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import Page from '../layouts/Page.astro';
 import Cover from '../components/Cover.astro';
+import FilmPreview from '../components/FilmPreview.astro';
 import Torsion from '../components/Torsion.astro';
 import { featured, projectUrl } from '../data/projects';
 ---
@@ -33,9 +34,13 @@ import { featured, projectUrl } from '../data/projects';
     </div>
     <div class="project-grid">
       {featured.map((project) => (
-        <a class="tile" href={projectUrl(project)}>
-          <Cover project={project} />
-          <div class="tile-body">
+        <article class="tile">
+          {project.featuredVideo ? (
+            <FilmPreview project={project} compact />
+          ) : (
+            <Cover project={project} />
+          )}
+          <a class="tile-body" href={projectUrl(project)}>
             <h3>
               {project.name}
               <ArrowUpRight size={21} aria-hidden="true" />
@@ -46,8 +51,8 @@ import { featured, projectUrl } from '../data/projects';
                 <span>{tech}</span>
               ))}
             </div>
-          </div>
-        </a>
+          </a>
+        </article>
       ))}
     </div>
   </section>

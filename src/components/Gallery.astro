@@ -23,7 +23,7 @@ const video = '/media/' + p.slug + '/recorrido.mp4';
               alt={first.alt}
               width="1080"
               height="800"
-              fetchpriority="high"
+              fetchpriority={p.featuredVideo ? 'auto' : 'high'}
             />
           </div>
         </figure>
@@ -40,24 +40,26 @@ const video = '/media/' + p.slug + '/recorrido.mp4';
             </button>
           </div>
         )}
-        <div data-film hidden>
-          <div class="stage video-stage">
-            <video
-              controls
-              muted
-              playsinline
-              preload="none"
-              src={video}
-              aria-label={'Recorrido de ' + p.name}
-              aria-describedby="transcript"
-            >
-              <a href={video}>Ver el video</a>
-            </video>
+        {!p.featuredVideo && (
+          <div data-film hidden>
+            <div class="stage video-stage">
+              <video
+                controls
+                muted
+                playsinline
+                preload="none"
+                src={video}
+                aria-label={'Recorrido de ' + p.name}
+                aria-describedby="transcript"
+              >
+                <a href={video}>Ver el video</a>
+              </video>
+            </div>
+            <p class="demo-note" id="transcript">
+              {p.transcript}
+            </p>
           </div>
-          <p class="demo-note" id="transcript">
-            {p.transcript}
-          </p>
-        </div>
+        )}
         <Demo project={p} />
         <a class="expand" href={media(p, first.image)} aria-label="Ampliar imagen">
           <span>

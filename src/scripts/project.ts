@@ -12,10 +12,10 @@ export function mountProject(root: HTMLElement) {
   const viewer = get('.viewer');
   const photo = get('[data-photo]');
   const picture = get<HTMLImageElement>('.screen img');
-  const film = get('[data-film]');
-  const video = get<HTMLVideoElement>('video');
+  const film = root.querySelector<HTMLElement>('[data-film]');
+  const video = film?.querySelector('video');
   const demo = get('[data-demo]');
-  const play = get<HTMLAnchorElement>('[data-play]');
+  const play = root.querySelector<HTMLAnchorElement>('[data-play]');
   const interact = get<HTMLButtonElement>('[data-try]');
   const expand = get<HTMLAnchorElement>('.expand');
   const dialog = get<HTMLDialogElement>('dialog');
@@ -58,11 +58,11 @@ export function mountProject(root: HTMLElement) {
     const slide = slides[current];
     photo.hidden = mode !== 'gallery';
     demo.hidden = mode !== 'demo';
-    film.hidden = mode !== 'video';
+    if (film) film.hidden = mode !== 'video';
     if (systems) systems.hidden = photo.hidden || slide.dataset.name !== 'sistemas';
-    expand.hidden = !film.hidden;
+    expand.hidden = mode === 'video';
     expand.setAttribute('aria-label', demo.hidden ? 'Ampliar imagen' : 'Ampliar demo');
-    play.setAttribute('aria-pressed', String(!film.hidden));
+    play?.setAttribute('aria-pressed', String(mode === 'video'));
     interact.setAttribute('aria-pressed', String(!demo.hidden));
     note.textContent =
       mode === 'demo'
@@ -75,8 +75,8 @@ export function mountProject(root: HTMLElement) {
       else item.removeAttribute('aria-current');
     }
 
-    if (mode !== 'video') video.pause();
-    if (mode === 'video') {
+    if (mode !== 'video') video?.pause();
+    if (mode === 'video' && film && video) {
       announcement.textContent = 'Video del proyecto';
       video.play().catch(() => {
         if (!film.hidden)
@@ -133,19 +133,19 @@ export function mountProject(root: HTMLElement) {
     });
   }
 
-  play.setAttribute('role', 'button');
-  play.setAttribute('aria-pressed', 'false');
-  play.addEventListener('keydown', (event) => {
+  play?.setAttribute('role', 'button');
+  play?.setAttribute('aria-pressed', 'false');
+  play?.addEventListener('keydown', (event) => {
     if (event.key === ' ') {
       event.preventDefault();
       play.click();
     }
   });
-  play.addEventListener('click', (event) => {
+  play?.addEventListener('click', (event) => {
     if (isModified(event)) return;
     event.preventDefault();
     show(mode === 'video' ? 'gallery' : 'video');
-    if (!film.hidden && event.detail === 0) video.focus();
+    if (mode === 'video' && event.detail === 0) video?.focus();
   });
   interact.addEventListener('click', (event) => {
     show(mode === 'demo' ? 'gallery' : 'demo');
@@ -158,7 +158,7 @@ export function mountProject(root: HTMLElement) {
     if (event.key !== 'Escape' || dialog.open || mode === 'gallery') return;
     const trigger = mode === 'demo' ? interact : play;
     show('gallery');
-    trigger.focus();
+    trigger?.focus();
   });
   interact.hidden = false;
   if (typeof dialog.showModal === 'function') {

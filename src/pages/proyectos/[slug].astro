@@ -22,6 +22,7 @@ import Page from '../../layouts/Page.astro';
 import ProjectNav from '../../components/ProjectNav.astro';
 import Stack from '../../components/Stack.astro';
 import Gallery from '../../components/Gallery.astro';
+import FilmPreview from '../../components/FilmPreview.astro';
 import { projects, type Project } from '../../data/projects';
 import '../../styles/project.css';
 
@@ -49,6 +50,7 @@ const example = p.slug === 'dia-a-dia';
   image={'/media/' + p.slug + '/social.jpg'}
 >
   <ProjectNav slug={p.slug} />
+  {p.featuredVideo && <FilmPreview project={p} />}
   <article class="case" data-project={p.slug}>
     <Gallery project={p} />
     <div class="description">
@@ -64,17 +66,25 @@ const example = p.slug === 'dia-a-dia';
         <p>{p.summary}</p>
       </div>
       <div class="actions">
-        <a href={'/media/' + p.slug + '/recorrido.mp4'} class="button primary" data-play>
-          <span class="inactive">
-            <Play size={15} fill="currentColor" aria-hidden="true" />
-            Ver video <small>{p.duration}</small>
-          </span>
-          <span class="active">
-            <X size={17} aria-hidden="true" />
-            Cerrar video
-          </span>
-        </a>
-        <button hidden type="button" class="button" data-try aria-pressed="false">
+        {!p.featuredVideo && (
+          <a href={'/media/' + p.slug + '/recorrido.mp4'} class="button primary" data-play>
+            <span class="inactive">
+              <Play size={15} fill="currentColor" aria-hidden="true" />
+              Ver video <small>{p.duration}</small>
+            </span>
+            <span class="active">
+              <X size={17} aria-hidden="true" />
+              Cerrar video
+            </span>
+          </a>
+        )}
+        <button
+          hidden
+          type="button"
+          class:list={['button', { primary: !!p.featuredVideo }]}
+          data-try
+          aria-pressed="false"
+        >
           <span class="inactive">
             <DemoIcon size={17} aria-hidden="true" />
             {p.action}
