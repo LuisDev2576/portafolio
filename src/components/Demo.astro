@@ -7,7 +7,7 @@ const categories = ['Tecnología', 'Dotación', 'Servicios'];
 const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 ---
 
-<div class="demo" hidden data-demo={p.slug}>
+<div class="demo" hidden data-demo={p.slug} role="group" aria-label={'Demo de ' + p.name}>
   {p.slug === 'casa-sonada' && (
     <>
       <div class="stage model-stage">

@@ -276,6 +276,9 @@
 .disclosure {
   padding-top: 1.9cqw;
 }
+.case:has(.viewer[data-mode='demo']) .disclosure {
+  display: none;
+}
 .demo-note {
   margin-top: 12px;
 }

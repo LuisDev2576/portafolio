@@ -162,7 +162,14 @@ for (const project of projects) {
 test('rutas públicas, metadatos, enlaces y página 404', async ({ page, request }) => {
   const links = new Set<string>();
   for (const path of routes) {
-    expect((await page.goto(path))?.status()).toBe(200);
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    const headers = response!.headers();
+    if (response!.url().startsWith(domain) || headers['content-security-policy']) {
+      expect(headers['content-security-policy']).toContain("script-src 'self'");
+      expect(headers['cache-control']).toContain('must-revalidate');
+      expect(headers['x-content-type-options']).toBe('nosniff');
+    }
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', domain + path);
     const social = await page.locator('meta[property="og:image"]').getAttribute('content');
@@ -190,6 +197,23 @@ test('rutas públicas, metadatos, enlaces y página 404', async ({ page, request
   }
   expect((await page.goto('/ruta-no-publicada/'))?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText('Esta página no existe.');
+});
+
+test('teclado entre los controles, la demo y el reproductor', async ({ page }) => {
+  await page.goto('/proyectos/dia-a-dia/');
+  const demo = page.locator('[data-try]');
+  const play = page.locator('[data-play]');
+  await demo.press('Enter');
+  await expect(page.locator('[data-demo]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-day="0"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(demo).toBeFocused();
+  await play.press('Space');
+  await expect(page.locator('video')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(play).toBeFocused();
+  await expect(page.locator('[data-photo]')).toBeVisible();
 });
 
 test('sin desbordamiento en pantallas estrechas y tabletas', async ({ page }, info) => {

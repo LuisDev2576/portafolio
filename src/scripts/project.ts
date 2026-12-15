@@ -145,8 +145,21 @@ export function mountProject(root: HTMLElement) {
     if (isModified(event)) return;
     event.preventDefault();
     show(mode === 'video' ? 'gallery' : 'video');
+    if (!film.hidden && event.detail === 0) video.focus();
   });
-  interact.addEventListener('click', () => show(mode === 'demo' ? 'gallery' : 'demo'));
+  interact.addEventListener('click', (event) => {
+    show(mode === 'demo' ? 'gallery' : 'demo');
+    if (!demo.hidden && event.detail === 0) {
+      demo.tabIndex = -1;
+      demo.focus();
+    }
+  });
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || dialog.open || mode === 'gallery') return;
+    const trigger = mode === 'demo' ? interact : play;
+    show('gallery');
+    trigger.focus();
+  });
   interact.hidden = false;
   if (typeof dialog.showModal === 'function') {
     expand.setAttribute('aria-haspopup', 'dialog');
