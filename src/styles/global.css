@@ -158,29 +158,21 @@ main {
   letter-spacing: -0.047em;
   line-height: 1.2;
 }
-.mark {
-  width: clamp(31px, 3.85cqw, 43px);
-  aspect-ratio: 1.24;
-  margin-inline: 4px;
-  display: flex;
-  align-items: flex-end;
+.portrait {
+  width: clamp(42px, 5cqw, 56px);
+  aspect-ratio: 1;
   flex: none;
-  gap: 6%;
-  transform: skew(-19deg);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 1.4px color-mix(in srgb, var(--accent), var(--rule) 32%);
 }
-.mark i {
+.portrait img {
   height: 100%;
-  width: 27%;
-  border-radius: 1px;
-  background: var(--accent);
-}
-.mark i:first-child {
-  height: 65%;
-  background: color-mix(in srgb, var(--accent), var(--ink) 24%);
-}
-.mark i:last-child {
-  height: 78%;
-  background: color-mix(in srgb, var(--accent), var(--paper) 18%);
+  width: 100%;
+  object-fit: cover;
+  transform: scale(1.28);
+  transform-origin: 49% 43%;
 }
 .masthead nav {
   gap: clamp(20px, 3.6cqw, 44px);
@@ -294,36 +286,6 @@ main {
   margin-top: 1.85cqw;
   font-size: clamp(0.95rem, 1.99cqw, 1.34rem);
   letter-spacing: -0.023em;
-}
-.sculpture {
-  position: relative;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-}
-.sculpture img {
-  width: 96%;
-  transform: rotate(-4deg);
-  transition: transform 0.7s cubic-bezier(0.19, 0.64, 0.32, 1);
-  filter: drop-shadow(0 9px 11px #0d309212);
-}
-.sculpture::before {
-  content: '';
-  position: absolute;
-  bottom: 3%;
-  width: 87%;
-  height: 14%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--accent), transparent 82%),
-    transparent
-  );
-  filter: blur(7px);
-  transform: rotate(-3deg);
-  z-index: -1;
-}
-.sculpture:hover img {
-  transform: translateY(-4px) rotate(-1deg);
 }
 .section-header {
   margin-bottom: 1.55cqw;
@@ -587,9 +549,6 @@ main {
     font-size: 1rem;
     gap: 8px;
   }
-  .mark {
-    width: 26px;
-  }
   .intro {
     min-height: clamp(190px, 38cqw, 249px);
     grid-template-columns: 56% 44%;
@@ -602,10 +561,6 @@ main {
     max-width: 25ch;
     margin-top: 3cqw;
     text-wrap: balance;
-  }
-  .sculpture {
-    margin-right: -2.3cqw;
-    margin-left: -1cqw;
   }
   .section-header h2 {
     font-size: clamp(1.22rem, 5.18cqw, 1.58rem);
@@ -710,6 +665,20 @@ main {
     font-size: clamp(0.95rem, 4.37cqw, 1.16rem);
   }
 }
+@media (max-width: 520px) {
+  .intro {
+    grid-template-columns: 1fr;
+    padding: 6cqw 0 2cqw;
+    gap: 2cqw;
+  }
+  .intro h1 {
+    font-size: 12.1cqw;
+  }
+  .intro p {
+    max-width: none;
+    font-size: clamp(0.82rem, 4.1cqw, 1.125rem);
+  }
+}
 @media (max-width: 370px) {
   .long,
   .see {
@@ -722,8 +691,8 @@ main {
   .tile .chips span {
     padding-inline: 5px;
   }
-  .mark {
-    width: 23px;
+  .portrait {
+    width: 38px;
   }
   .masthead nav .cv-link {
     padding-inline: 9px;

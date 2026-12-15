@@ -2,6 +2,7 @@
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import Page from '../layouts/Page.astro';
 import Cover from '../components/Cover.astro';
+import Torsion from '../components/Torsion.astro';
 import { featured, projectUrl } from '../data/projects';
 ---
 
@@ -19,9 +20,7 @@ import { featured, projectUrl } from '../data/projects';
       </h1>
       <p>Aplicaciones web, móviles y experiencias 3D.</p>
     </div>
-    <div class="sculpture">
-      <img src="/assets/escultura.webp" width="966" height="570" alt="" fetchpriority="high" />
-    </div>
+    <Torsion />
   </section>
   <section class="selected" aria-labelledby="trabajo">
     <div class="section-header">

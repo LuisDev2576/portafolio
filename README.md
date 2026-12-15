@@ -18,6 +18,12 @@ Sitio personal de desarrollo de software. Astro genera una página HTML por proy
 
 El repositorio contiene el código del portafolio y los recursos preparados para su presentación pública. Las demostraciones se ejecutan localmente y se reinician al recargar la página.
 
+## Torsión
+
+La escultura de la portada tiene [128 láminas](src/scripts/torsion/model.ts) que giran a velocidad constante frente a una cámara fija. WebGL 2 dibuja la escena en una sola llamada por fotograma. Si el navegador no ofrece WebGL, Canvas 2D proyecta las mismas láminas.
+
+Puedes pulsar la figura para pausar y reanudar el movimiento. La animación se detiene cuando queda fuera de la vista. Si el sistema tiene activada la reducción de movimiento, la portada comienza en pausa.
+
 ## Desarrollo
 
 Usa Node.js 24.16 o posterior de la rama 24, npm y Google Chrome para las pruebas.
@@ -38,7 +44,7 @@ npm run dev
 
 El perfil se mantiene en [site.ts](src/data/site.ts). Los textos, las tecnologías, los enlaces y el orden de cada galería están en [projects.ts](src/data/projects.ts). Cada carpeta de [public/media](public/media) contiene las imágenes WebP y el video MP4 de su ficha.
 
-Después de editar el perfil o los proyectos, ejecuta `npm run assets` para actualizar el PDF y las imágenes para compartir. Revisa los archivos generados y vuelve a compilar. La maqueta de Casa soñada se carga bajo demanda, con una vista estática de respaldo.
+Después de editar el perfil, la animación o los proyectos, ejecuta `npm run assets` para actualizar el PDF, el primer fotograma de Torsión y las imágenes para compartir. Revisa los archivos generados y vuelve a compilar. La maqueta de Casa soñada se carga bajo demanda, con una vista estática de respaldo.
 
 ## Publicación
 

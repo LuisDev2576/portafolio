@@ -1,0 +1,98 @@
+---
+import { Pause, Play } from '@lucide/astro';
+---
+
+<div class="sculpture">
+  <img src="/assets/torsion.webp" width="1172" height="800" alt="" fetchpriority="high" />
+  <button type="button" hidden aria-label="Pausar animación">
+    <span aria-hidden="true">
+      <Play class="play" size={15} />
+      <Pause class="pause" size={15} />
+    </span>
+  </button>
+</div>
+
+<script>
+  import { start } from '../scripts/torsion';
+  const sculpture = document.querySelector<HTMLElement>('.sculpture');
+  if (sculpture) start(sculpture);
+</script>
+
+<style>
+  .sculpture {
+    width: 106%;
+    margin-inline: -3%;
+    aspect-ratio: 1.465;
+    position: relative;
+    isolation: isolate;
+    user-select: none;
+  }
+  .sculpture::before {
+    content: '';
+    position: absolute;
+    inset: auto 7% 0;
+    height: 17%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--accent), transparent 87%),
+      transparent
+    );
+    filter: blur(8px);
+    z-index: -1;
+  }
+  .sculpture img,
+  .sculpture :global(canvas),
+  .sculpture button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sculpture button {
+    border-radius: 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button span {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    bottom: 2%;
+    right: 3%;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: var(--muted);
+    background: var(--wash);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  button:is(:hover, :focus-visible, [data-paused]) span {
+    opacity: 1;
+  }
+  button:not([data-paused]) .play,
+  button[data-paused] .pause {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .sculpture {
+      width: 110%;
+      margin-inline: -5%;
+    }
+    button span {
+      bottom: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+    }
+  }
+  @media (max-width: 520px) {
+    .sculpture {
+      width: 86%;
+      margin-inline: auto;
+    }
+    button span {
+      right: -5%;
+      bottom: 4%;
+    }
+  }
+</style>

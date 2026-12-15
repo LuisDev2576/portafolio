@@ -171,6 +171,7 @@ test('rutas públicas, metadatos, enlaces y página 404', async ({ page, request
       expect(headers['x-content-type-options']).toBe('nosniff');
     }
     await expect(page.locator('h1')).toHaveCount(1);
+    await checkImage(page, '.identity .portrait img');
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', domain + path);
     const social = await page.locator('meta[property="og:image"]').getAttribute('content');
     links.add(new URL(social!).pathname);
@@ -249,6 +250,10 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
 }) => {
   const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
   try {
+    await page.goto('/');
+    await checkImage(page, '.identity img');
+    await checkImage(page, '.sculpture img');
+    await expect(page.locator('.sculpture button')).toBeHidden();
     await page.goto('/proyectos/casa-sonada/');
     await expect(page.locator('h1')).toHaveText('Casa soñada.');
     await expect(page.locator('[data-try]')).toBeHidden();
