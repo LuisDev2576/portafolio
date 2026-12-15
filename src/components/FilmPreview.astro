@@ -137,7 +137,8 @@ const poster = media(project, 'fotograma', compact);
     background: #101827;
   }
   .player .control {
-    top: 12px;
+    /* WebKit sitúa el volumen en la esquina superior derecha. */
+    top: 60px;
     right: 12px;
     bottom: auto;
     transition: opacity 0.16s;
