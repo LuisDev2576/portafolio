@@ -151,15 +151,20 @@ export const projects: Project[] = [
     area: 'Gestión documental',
     type: 'Aplicación web y móvil',
     summary:
-      'Diseñé un buscador para localizar cajas de archivo. Introduces un código o una ubicación y ves la caja resaltada en una vista 3D de la bodega.',
+      'Diseñé un buscador para encontrar documentos sin conocer el número de la caja. Puedes buscar por nombre, código o ubicación y ver la caja resaltada en la bodega 3D.',
     technical:
       'La aplicación móvil usa Kotlin Multiplatform. La web y el móvil comparten datos mediante Firebase para convertir la ubicación de cada caja en una posición en la estantería.',
     tech: ['Kotlin', 'Firebase', 'TypeScript', 'React'],
     action: 'Ubicar una caja',
-    duration: '0:07',
+    duration: '1:23',
+    featuredVideo: {
+      title: '¿Dónde está el acta 17?',
+      src: '/media/idoc/recorrido.mp4?v=b011bf1b',
+    },
     transcript:
-      'La simulación busca las cajas A-02, B-03 y C-05. La vista de la bodega destaca su estante y nivel.',
-    demoNote: 'Simulación con una bodega y códigos de ejemplo.',
+      'Al buscar el acta 17 del Comité de Archivo, iDOC Web localiza la caja AC-042 en el Archivo Metropolitano y la resalta en verde en el estante. El recorrido también muestra el contrato de custodia, la capacidad de la bodega, la devolución de un escáner y los permisos por sede.',
+    demoNote:
+      'El video muestra iDOC Web con datos ficticios. La demo de la bodega usa cajas y ubicaciones de ejemplo.',
     slides: [
       { image: 'buscador', label: 'Buscador', alt: 'Ejemplo del buscador con la caja B-03 resaltada.' },
       {
@@ -254,8 +259,10 @@ export const projects: Project[] = [
 export const projectUrl = (p: Project) => '/proyectos/' + p.slug + '/';
 export const media = (p: Project, image: string, small = false) =>
   '/media/' + p.slug + '/' + image + (small ? '-sm' : '') + '.webp';
-export const cover = (p: Project, small = false) =>
-  media(p, p.slug === 'casa-sonada' ? 'inicio' : 'portada', small);
+export const cover = (p: Project, small = false) => {
+  if (p.slug === 'idoc') return media(p, small ? 'miniatura' : 'fotograma-sm');
+  return media(p, p.slug === 'casa-sonada' ? 'inicio' : 'portada', small);
+};
 export const featured = ['aurea-studio', 'casa-sonada', 'idoc'].map((slug) =>
   projects.find((p) => p.slug === slug)!,
 );

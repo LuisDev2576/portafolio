@@ -12,13 +12,13 @@ Sitio personal de desarrollo de software. Astro genera una página HTML por proy
 | --- | --- |
 | [Casa soñada](https://luisdev2576.web.app/proyectos/casa-sonada/) | Capturas de la web, cambios de iluminación, seis sistemas y una maqueta 3D que se puede girar. |
 | [Áurea Studio](https://luisdev2576.web.app/proyectos/aurea-studio/) | Video del diseño de una pulsera en 3D hasta su foto de producto, capturas del editor y una comparación de tres acabados. |
-| [iDOC](https://luisdev2576.web.app/proyectos/idoc/) | Localización de cajas en una bodega de ejemplo. |
+| [iDOC](https://luisdev2576.web.app/proyectos/idoc/) | Video de la búsqueda del acta 17 en una bodega 3D y demo interactiva para ubicar cajas de archivo. |
 | [LicitaRadar](https://luisdev2576.web.app/proyectos/licitaradar/) | Priorización de convocatorias ficticias para distintos perfiles de empresa. |
 | [Día a día](https://luisdev2576.web.app/proyectos/dia-a-dia/) | Recreación web del seguimiento de hábitos de la aplicación Android. |
 
 El repositorio contiene el código del portafolio y los recursos preparados para su presentación pública. Las demostraciones se ejecutan localmente y se reinician al recargar la página.
 
-La tarjeta de Áurea y su ficha muestran dos versiones de un avance silencioso de 7,8 segundos. El video de 55 segundos en Full HD se carga al pulsar «Ver video». Los avances se pausan al salir de la pantalla y respetan las preferencias de reducción de movimiento y ahorro de datos del navegador.
+Las tarjetas de Áurea Studio e iDOC y sus fichas muestran avances silenciosos de 7,8 segundos. Al pulsar «Ver video» se carga la película en Full HD con audio y subtítulos en español. La de Áurea dura 55 segundos y la de iDOC, 1 minuto y 23 segundos. Los avances se pausan al salir de la pantalla y respetan las preferencias de reducción de movimiento y ahorro de datos del navegador.
 
 ## Torsión
 

@@ -11,7 +11,7 @@ export function mountFilm(root: HTMLElement) {
   // cuando el visitante vuelve a la tarjeta o cambia de pestaña.
   function sync() {
     toggle.toggleAttribute('data-paused', paused);
-    const label = paused ? 'Reproducir vista previa' : 'Pausar vista previa';
+    const label = (paused ? 'Reproducir' : 'Pausar') + ' vista previa de ' + toggle.dataset.toggleClip;
     toggle.setAttribute('aria-label', label);
     toggle.title = label;
     if (paused || !visible || document.hidden || trailer.hidden) {
@@ -59,7 +59,7 @@ export function mountFilm(root: HTMLElement) {
     watch.focus({ preventScroll: true });
   };
 
-  // Dejar libre la interfaz del editor cuando se ocultan los controles.
+  // Dejar libre la imagen cuando se ocultan los controles.
   let idle: number | undefined;
   const revealClose = () => {
     clearTimeout(idle);

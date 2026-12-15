@@ -159,109 +159,146 @@ for (const project of projects) {
   });
 }
 
-test('Áurea · del avance silencioso al video completo con sonido', async ({ page }) => {
-  const files: string[] = [];
-  page.on('request', (request) => {
-    const path = new URL(request.url()).pathname;
-    if (path.endsWith('.mp4')) files.push(path.split('/').pop()!);
-  });
+const films = [
+  { slug: 'aurea-studio', name: 'Áurea Studio', label: '0:55', duration: 55, cues: 9 },
+  { slug: 'idoc', name: 'iDOC', label: '1:23', duration: 83, cues: 26 },
+];
+
+test('se puede pausar iDOC sin detener el avance de Áurea', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const clip = page.locator('[data-clip]');
-  const toggle = page.locator('[data-toggle-clip]');
-  const moving = () =>
-    clip.evaluate((v: HTMLVideoElement) => v.currentTime > 0 && !v.paused && v.muted && v.loop);
-  await clip.scrollIntoViewIfNeeded();
-  await expect.poll(moving).toBe(true);
-  expect(new Set(files)).toEqual(new Set(['avance-sm.mp4']));
-  await toggle.click();
-  expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  await toggle.click();
-  await expect.poll(moving).toBe(true);
-  const card = (await clip.boundingBox())!;
-  await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
-  await expect(page).toHaveURL(/\/proyectos\/aurea-studio\/$/);
-  await expect.poll(moving).toBe(true);
-  expect(new Set(files)).toEqual(new Set(['avance-sm.mp4', 'avance.mp4']));
-  const open = page.locator('[data-play]');
-  await expect(open).toContainText('0:55');
-  const full = page.locator('[data-player] video');
-  await open.press('Space');
-  await expect(full).toBeFocused();
-  await expect.poll(() => full.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1);
-  expect(files).toContain('recorrido.mp4');
-  expect(
-    await full.evaluate((v: HTMLVideoElement) => [
-      v.videoWidth,
-      v.videoHeight,
-      v.duration,
-      v.muted,
-      v.playsInline,
-      v.controls,
-    ]),
-  ).toEqual([1920, 1080, 55, false, true, true]);
-  expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  const canSeek = await full.evaluate((v: HTMLVideoElement) => {
-    v.textTracks[0].mode = 'hidden';
-    return v.seekable.length > 0 && v.seekable.end(0) >= 50;
+  const clips = page.locator('.tile [data-clip]');
+  const playing = () =>
+    clips.evaluateAll((videos: HTMLVideoElement[]) =>
+      videos.map((v) => v.currentTime > 0 && !v.paused),
+    );
+  await clips.last().scrollIntoViewIfNeeded();
+  await expect.poll(playing).toEqual([true, true]);
+  await page.getByRole('button', { name: 'Pausar vista previa de iDOC' }).click();
+  await expect.poll(playing).toEqual([true, false]);
+  await page.getByRole('button', { name: 'Pausar vista previa de Áurea Studio' }).click();
+  await page.getByRole('button', { name: 'Reproducir vista previa de iDOC' }).click();
+  await expect.poll(playing).toEqual([false, true]);
+});
+for (const film of films) {
+  test(film.name + ' · del avance silencioso al video completo con sonido', async ({ page }) => {
+    const folder = '/media/' + film.slug + '/';
+    const files: string[] = [];
+    const requested = () =>
+      new Set(files.filter((path) => path.startsWith(folder)).map((path) => path.slice(folder.length)));
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.endsWith('.mp4')) files.push(path);
+    });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    const scene = page.locator('[data-film-preview="' + film.slug + '"]');
+    const clip = scene.locator('[data-clip]');
+    const toggle = scene.locator('[data-toggle-clip]');
+    const moving = () =>
+      clip.evaluate((v: HTMLVideoElement) => v.currentTime > 0 && !v.paused && v.muted && v.loop);
+    await clip.scrollIntoViewIfNeeded();
+    await expect.poll(moving).toBe(true);
+    expect(requested()).toEqual(new Set(['avance-sm.mp4']));
+    await toggle.click();
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await toggle.click();
+    await expect.poll(moving).toBe(true);
+    const card = (await clip.boundingBox())!;
+    await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
+    await expect(page).toHaveURL('/proyectos/' + film.slug + '/');
+    await expect.poll(moving).toBe(true);
+    expect(requested()).toEqual(new Set(['avance-sm.mp4', 'avance.mp4']));
+    expect(files.some((path) => path.endsWith('/recorrido.mp4'))).toBe(false);
+    const open = page.locator('[data-play]');
+    await expect(open).toContainText(film.label);
+    const full = page.locator('[data-player] video');
+    await open.press('Space');
+    await expect(full).toBeFocused();
+    await expect.poll(() => full.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1);
+    expect(requested()).toContain('recorrido.mp4');
+    expect(
+      await full.evaluate((v: HTMLVideoElement) => [
+        v.videoWidth,
+        v.videoHeight,
+        v.duration,
+        v.muted,
+        v.playsInline,
+        v.controls,
+      ]),
+    ).toEqual([1920, 1080, film.duration, false, true, true]);
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    const target = film.duration - 5;
+    const canSeek = await full.evaluate((v: HTMLVideoElement, time) => {
+      v.querySelector('track')!.track.mode = 'hidden';
+      return v.seekable.length > 0 && v.seekable.end(0) >= time;
+    }, target);
+    // Hosting permite pedir rangos. El emulador local solo ofrece lectura secuencial.
+    if (page.url().startsWith(domain)) expect(canSeek).toBe(true);
+    await full.evaluate(
+      (v: HTMLVideoElement, time) => {
+        if (time) v.currentTime = time;
+        else v.playbackRate = 8;
+      },
+      canSeek ? target : 0,
+    );
+    await expect
+      .poll(
+        () =>
+          full.evaluate(
+            (v: HTMLVideoElement, { time, cues }) =>
+              v.currentTime >= time &&
+              !v.seeking &&
+              v.readyState >= 2 &&
+              v.querySelector('track')!.track.cues?.length === cues,
+            { time: target, cues: film.cues },
+          ),
+        { timeout: 20000 },
+      )
+      .toBe(true);
+    if (!canSeek) await expect.poll(() => full.evaluate((v: HTMLVideoElement) => v.ended)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(open).toBeFocused();
+    await expect(full).toBeHidden();
+    await expect.poll(moving).toBe(true);
   });
-  // Hosting permite pedir rangos. El emulador local solo ofrece lectura secuencial.
-  if (page.url().startsWith(domain)) expect(canSeek).toBe(true);
-  await full.evaluate((v: HTMLVideoElement, seek) => {
-    if (seek) v.currentTime = 50;
-    else v.playbackRate = 8;
-  }, canSeek);
-  await expect
-    .poll(
-      () =>
-        full.evaluate(
-          (v: HTMLVideoElement) =>
-            v.currentTime >= 50 && !v.seeking && v.readyState >= 2 && !!v.textTracks[0].cues?.length,
-        ),
-      { timeout: 15000 },
-    )
-    .toBe(true);
-  if (!canSeek) await expect.poll(() => full.evaluate((v: HTMLVideoElement) => v.ended)).toBe(true);
-  await page.keyboard.press('Escape');
-  await expect(open).toBeFocused();
-  await expect(full).toBeHidden();
-  await expect.poll(moving).toBe(true);
-});
 
-test('Áurea · el avance ocupa el ancho principal y respeta el movimiento reducido', async ({
-  page,
-}, info) => {
-  await page.goto('/proyectos/aurea-studio/');
-  const frames =
-    info.project.name === 'móvil'
-      ? [
-          [320, 568],
-          [390, 844],
-          [430, 900],
-        ]
-      : [
-          [1024, 768],
-          [1280, 720],
-          [1366, 768],
-          [1440, 900],
-        ];
-  const clip = page.locator('[data-clip]');
-  const feature = page.locator('[data-film-preview]');
-  for (const [width, height] of frames) {
-    await page.setViewportSize({ width, height });
-    const box = (await feature.boundingBox())!;
-    const main = (await page.locator('main').boundingBox())!;
-    expect(box.width / main.width).toBeGreaterThanOrEqual(0.8);
-    expect(box.width / box.height).toBeCloseTo(16 / 9, 2);
-    expect(box.y + box.height).toBeLessThanOrEqual(height);
-    expect(box.y + box.height).toBeLessThan((await page.locator('.gallery').boundingBox())!.y);
-  }
-  await expect(clip).not.toHaveAttribute('src');
-  await page.locator('[data-toggle-clip]').press('Enter');
-  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-});
+  test(
+    film.name + ' · el avance ocupa el ancho principal y respeta el movimiento reducido',
+    async ({ page }, info) => {
+      await page.goto('/proyectos/' + film.slug + '/');
+      const frames =
+        info.project.name === 'móvil'
+          ? [
+              [320, 568],
+              [390, 844],
+              [430, 900],
+            ]
+          : [
+              [1024, 768],
+              [1280, 720],
+              [1366, 768],
+              [1440, 900],
+            ];
+      const clip = page.locator('[data-clip]');
+      const feature = page.locator('[data-film-preview]');
+      for (const [width, height] of frames) {
+        await page.setViewportSize({ width, height });
+        const box = (await feature.boundingBox())!;
+        const main = (await page.locator('main').boundingBox())!;
+        expect(box.width / main.width).toBeGreaterThanOrEqual(0.8);
+        expect(box.width / box.height).toBeCloseTo(16 / 9, 2);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+        expect(box.y + box.height).toBeLessThan((await page.locator('.gallery').boundingBox())!.y);
+      }
+      await expect(clip).not.toHaveAttribute('src');
+      await page.locator('[data-toggle-clip]').press('Enter');
+      await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    },
+  );
+}
 
 test('rutas públicas, metadatos, enlaces y página 404', async ({ page, request }) => {
   const links = new Set<string>();
@@ -359,11 +396,21 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
     await checkImage(page, '.identity img');
     await checkImage(page, '.sculpture img');
     await expect(page.locator('.sculpture button')).toBeHidden();
-    await expect(page.locator('.tile [data-clip]')).toHaveAttribute('poster', /fotograma-sm\.webp$/);
-    await page.getByRole('link', { name: /Áurea Studio/ }).click();
-    await expect(page.locator('[data-play]')).toHaveAttribute('href', /aurea-studio\/recorrido\.mp4/);
-    await expect(page.locator('[data-toggle-clip]')).toBeHidden();
-    await expect(page.locator('[data-clip]')).toHaveAttribute('poster', /fotograma\.webp$/);
+    for (const film of films) {
+      await page.goto('/');
+      const card = page.locator('.tile [data-film-preview="' + film.slug + '"] [data-clip]');
+      await expect(card).toHaveAttribute('poster', '/media/' + film.slug + '/fotograma-sm.webp');
+      await page.getByRole('link', { name: new RegExp(film.name) }).click();
+      await expect(page.locator('[data-play]')).toHaveAttribute(
+        'href',
+        new RegExp('/media/' + film.slug + '/recorrido[.]mp4'),
+      );
+      await expect(page.locator('[data-toggle-clip]')).toBeHidden();
+      await expect(page.locator('[data-clip]')).toHaveAttribute(
+        'poster',
+        '/media/' + film.slug + '/fotograma.webp',
+      );
+    }
     await page.goto('/proyectos/casa-sonada/');
     await expect(page.locator('h1')).toHaveText('Casa soñada.');
     await expect(page.locator('[data-try]')).toBeHidden();

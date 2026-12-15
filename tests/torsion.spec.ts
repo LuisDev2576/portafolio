@@ -74,6 +74,10 @@ test('la figura se mueve sola, se pausa y reanuda desde el teclado o al tocarla'
   await expect.poll(async () => (await capture()).equals(moving)).toBe(false);
   await toggle.press('Space');
   await expect(toggle).toHaveAccessibleName('Reanudar animación');
+  // Esperar a que se pinte el último fotograma enviado a la GPU antes de la pausa.
+  await page.evaluate(
+    () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+  );
   const paused = await capture();
   await page.mouse.move(0, 0);
   expect((await capture()).equals(paused)).toBe(true);

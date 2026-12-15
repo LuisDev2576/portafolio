@@ -12,7 +12,7 @@ const folder = '/media/' + project.slug + '/';
 const poster = media(project, 'fotograma', compact);
 ---
 
-<div class:list={['film', compact ? 'cover' : 'feature']} data-film-preview>
+<div class:list={['film', compact ? 'cover' : 'feature']} data-film-preview={project.slug}>
   <div class="trailer" data-trailer>
     <video
       class="clip"
@@ -48,7 +48,13 @@ const poster = media(project, 'fotograma', compact);
         </span>
       </a>
     )}
-    <button type="button" class="control" hidden data-toggle-clip aria-label="Pausar vista previa">
+    <button
+      type="button"
+      class="control"
+      hidden
+      data-toggle-clip={project.name}
+      aria-label={'Pausar vista previa de ' + project.name}
+    >
       <Pause class="pause" size={18} fill="currentColor" aria-hidden="true" />
       <RotateCw class="resume" size={18} aria-hidden="true" />
     </button>
@@ -197,6 +203,9 @@ const poster = media(project, 'fotograma', compact);
   }
   .cover {
     isolation: auto;
+  }
+  .cover[data-film-preview='idoc'] .clip {
+    object-position: 12% center;
   }
   .duration {
     left: 12px;
