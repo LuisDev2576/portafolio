@@ -1,0 +1,41 @@
+{
+  "name": "portafolio-luisdev2576",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Estudio azul · Portafolio de Luis Daniel Martínez",
+  "repository": "github:LuisDev2576/portafolio",
+  "homepage": "https://luisdev2576.web.app/",
+  "engines": {
+    "node": ">=24.16.0 <25"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "playwright test",
+    "verify": "npm run format:check && npm run check && npm run build && npm test",
+    "deploy": "npm run verify && firebase deploy --only hosting --project luisdev2576",
+    "assets": "npm run build && node scripts/render-assets.mjs",
+    "format": "prettier --write src tests scripts *.mjs *.ts",
+    "format:check": "prettier --check src tests scripts *.mjs *.ts"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@lucide/astro": "1.92.0",
+    "astro": "7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}

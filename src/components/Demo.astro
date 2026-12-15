@@ -1,0 +1,163 @@
+---
+import { Box, RotateCcw, RotateCw, MapPin, Radar, Check, CalendarDays } from '@lucide/astro';
+import { media, type Project } from '../data/projects';
+const { project: p } = Astro.props as { project: Project };
+const locations = ['A-02', 'B-03', 'C-05'];
+const categories = ['Tecnología', 'Dotación', 'Servicios'];
+const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+---
+
+<div class="demo" hidden data-demo={p.slug}>
+  {p.slug === 'casa-sonada' && (
+    <>
+      <div class="stage model-stage">
+        <img
+          alt="Vista de la maqueta de Blender"
+          src={media(p, 'modelo')}
+          loading="lazy"
+          width="826"
+          height="780"
+        />
+        <canvas
+          role="img"
+          aria-label="Maqueta 3D. Arrastra o usa los controles para girarla."
+          width="600"
+          height="458"
+        ></canvas>
+        <span class="stage-tag">
+          <Box size={16} aria-hidden="true" />
+          Blender
+        </span>
+      </div>
+      <div class="model-toolbar demo-bar">
+        <span data-model-status aria-live="polite">
+          Arrastra para girar
+        </span>
+        <div role="group" aria-label="Girar el modelo">
+          <button data-rotation="-30" aria-label="Girar a la izquierda">
+            <RotateCcw size={18} />
+          </button>
+          <button data-rotation="0">Centrar</button>
+          <button data-rotation="30" aria-label="Girar a la derecha">
+            <RotateCw size={18} />
+          </button>
+        </div>
+      </div>
+    </>
+  )}
+  {p.slug === 'aurea-studio' && (
+    <>
+      <div class="stage finish-stage">
+        <img
+          data-demo-image
+          src={media(p, 'oro')}
+          loading="lazy"
+          width="780"
+          height="515"
+          alt="Pulsera de muestra con acabado en oro"
+        />
+      </div>
+      <div class="demo-bar" role="group" aria-label="Seleccionar acabado">
+        {['Oro', 'Plata', 'Oro rosa'].map((name, i) => (
+          <button
+            data-source={media(p, ['oro', 'plata', 'oro-rosa'][i])}
+            data-label={'Pulsera de muestra con acabado en ' + name.toLowerCase()}
+            aria-pressed={i === 0}
+          >
+            <i class={'mineral metal-' + i} aria-hidden="true"></i>
+            {name}
+          </button>
+        ))}
+      </div>
+    </>
+  )}
+  {p.slug === 'idoc' && (
+    <>
+      <div class="stage file-stage">
+        <img
+          data-demo-image
+          src={media(p, 'estante-b')}
+          loading="lazy"
+          alt="Caja B-03 resaltada en azul"
+          width="746"
+          height="537"
+        />
+        <span class="stage-tag">
+          <MapPin size={15} aria-hidden="true" />
+          <span data-location aria-live="polite">
+            Estante B · Nivel 2
+          </span>
+        </span>
+      </div>
+      <div class="demo-bar" role="group" aria-label="Seleccionar caja de ejemplo">
+        {locations.map((code, i) => (
+          <button
+            data-source={media(p, 'estante-' + code[0].toLowerCase())}
+            data-label={'Caja ' + code + ' resaltada en azul'}
+            data-location-label={'Estante ' + code[0] + ' · Nivel ' + (i + 1)}
+            aria-pressed={i === 1}
+          >
+            {code}
+          </button>
+        ))}
+      </div>
+    </>
+  )}
+  {p.slug === 'licitaradar' && (
+    <>
+      <div class="stage opportunities">
+        <h3>
+          <Radar size={22} aria-hidden="true" />
+          Oportunidades
+        </h3>
+        <p data-ranking>Por afinidad con el perfil de tecnología</p>
+        <ol aria-live="polite" aria-label="Oportunidades de ejemplo, en orden de prioridad">
+          {['Soporte de infraestructura TI', 'Equipamiento de oficinas', 'Mantenimiento de sedes'].map(
+            (label, i) => (
+              <li data-offer={i}>
+                <span>{label}</span>
+                <small>{i === 1 ? 'Cierre por revisar' : 'Cierre confirmado'}</small>
+              </li>
+            ),
+          )}
+        </ol>
+      </div>
+      <div class="demo-bar" role="group" aria-label="Perfil de empresa">
+        {categories.map((name, i) => (
+          <button data-sector={i} aria-pressed={i === 0}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </>
+  )}
+  {p.slug === 'dia-a-dia' && (
+    <>
+      <div class="stage tracker">
+        <h3>
+          <CalendarDays size={22} aria-hidden="true" />
+          Mis hábitos
+        </h3>
+        <div role="group" aria-label="Día de la semana" class="days">
+          {days.map((name, i) => (
+            <button data-day={i} aria-label={name} aria-pressed={i === 4}>
+              {'LMXJVSD'[i]}
+            </button>
+          ))}
+        </div>
+        <p role="status" data-progress></p>
+        <div class="checks">
+          {['Leer', 'Caminar', 'Estudiar inglés', 'Meditar'].map((title, i) => (
+            <button data-habit={i} aria-pressed="false">
+              {title}
+              <span>
+                <Check size={16} aria-hidden="true" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  )}
+  <p class="demo-note">{p.demoNote}</p>
+</div>

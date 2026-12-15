@@ -1,0 +1,134 @@
+---
+import {
+  ArrowUpRight,
+  Play,
+  Images,
+  X,
+  PanelsTopLeft,
+  Gem,
+  FolderOpen,
+  Radar,
+  CalendarCheck,
+  Sparkles,
+  SquareTerminal,
+  BrainCircuit,
+  Box,
+  Palette,
+  MapPin,
+  SlidersHorizontal,
+  CheckCheck,
+} from '@lucide/astro';
+import Page from '../../layouts/Page.astro';
+import ProjectNav from '../../components/ProjectNav.astro';
+import Stack from '../../components/Stack.astro';
+import Gallery from '../../components/Gallery.astro';
+import { projects, type Project } from '../../data/projects';
+import '../../styles/project.css';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const [TypeIcon, DemoIcon] = {
+  'casa-sonada': [PanelsTopLeft, Box],
+  'aurea-studio': [Gem, Palette],
+  idoc: [FolderOpen, MapPin],
+  licitaradar: [Radar, SlidersHorizontal],
+  'dia-a-dia': [CalendarCheck, CheckCheck],
+}[p.slug];
+const example = p.slug === 'dia-a-dia';
+---
+
+<Page
+  title={p.name}
+  description={p.summary}
+  section="projects"
+  image={'/media/' + p.slug + '/social.jpg'}
+>
+  <ProjectNav slug={p.slug} />
+  <article class="case" data-project={p.slug}>
+    <Gallery project={p} />
+    <div class="description">
+      <div class="summary">
+        <p class="eyebrow">
+          <TypeIcon size={19} aria-hidden="true" />
+          {p.type}
+        </p>
+        <h1>
+          {p.name}
+          <span>.</span>
+        </h1>
+        <p>{p.summary}</p>
+      </div>
+      <div class="actions">
+        <a href={'/media/' + p.slug + '/recorrido.mp4'} class="button primary" data-play>
+          <span class="inactive">
+            <Play size={15} fill="currentColor" aria-hidden="true" />
+            Ver video <small>{p.duration}</small>
+          </span>
+          <span class="active">
+            <X size={17} aria-hidden="true" />
+            Cerrar video
+          </span>
+        </a>
+        <button hidden type="button" class="button" data-try aria-pressed="false">
+          <span class="inactive">
+            <DemoIcon size={17} aria-hidden="true" />
+            {p.action}
+          </span>
+          <span class="active">
+            <Images size={17} aria-hidden="true" />
+            Ver galería
+          </span>
+        </button>
+      </div>
+      <section class="implementation">
+        <h2>{example ? 'Cómo funciona la demo' : 'Implementación'}</h2>
+        <p data-note data-main={p.technical} data-interactive={p.demoDetail || p.technical}>
+          {p.technical}
+        </p>
+        <h2>{example ? 'Plataforma de la app' : 'Tecnologías'}</h2>
+        <Stack items={p.tech} />
+        {p.links && (
+          <div class="live-links">
+            {p.links.map(({ label, href }) => (
+              <a href={href} rel="noopener noreferrer">
+                {label}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+    {p.ai && (
+      <section class="ai">
+        <h2>
+          <Sparkles size={22} aria-hidden="true" />
+          {p.ai.title}
+        </h2>
+        {p.ai.items.map(({ label, value }, i) => {
+          const Info = i === 0 ? SquareTerminal : BrainCircuit;
+          return (
+            <div>
+              <Info size={23} aria-hidden="true" />
+              <dl>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </dl>
+            </div>
+          );
+        })}
+      </section>
+    )}
+    {['idoc', 'licitaradar', 'dia-a-dia'].includes(p.slug) && <p class="disclosure">{p.demoNote}</p>}
+  </article>
+</Page>
+<script>
+  import { mountProject } from '../../scripts/project';
+  const page = document.querySelector<HTMLElement>('[data-project]');
+  if (page) mountProject(page);
+</script>

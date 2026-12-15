@@ -1,0 +1,24 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { projects, projectUrl, type Project } from '../data/projects';
+import Cover from './Cover.astro';
+interface Props {
+  list?: Project[];
+}
+const { list = projects } = Astro.props;
+---
+
+<ul class="worklist">
+  {list.map((p) => (
+    <li>
+      <a href={projectUrl(p)}>
+        <Cover project={p} small />
+        <span class="work-info">
+          <strong>{p.name}</strong>
+          <span>{p.area}</span>
+        </span>
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+    </li>
+  ))}
+</ul>

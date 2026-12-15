@@ -1,0 +1,51 @@
+---
+import Page from '../layouts/Page.astro';
+import { author, focusAreas } from '../data/site';
+import { ArrowLeft, ArrowUpRight, MapPin } from '@lucide/astro';
+---
+
+<Page
+  title="Perfil"
+  section="profile"
+  description="Soy Luis Daniel Martínez, desarrollador de software de Cartagena. Trabajo con Android, aplicaciones web y visualización 3D."
+>
+  <a class="back" href="/">
+    <ArrowLeft size={17} aria-hidden="true" /> Inicio
+  </a>
+  <div class="profile">
+    <section>
+      <p class="eyebrow">Perfil</p>
+      <h1>{author.name}</h1>
+      <p class="role">{author.role}</p>
+      <p>
+        Desarrollo aplicaciones para Android y la web. Me gusta que una interfaz permita explorar algo
+        concreto, desde la ubicación de una caja en una bodega hasta los sistemas de una casa en 3D.
+      </p>
+      <p class="where">
+        <MapPin size={17} aria-hidden="true" />
+        {author.location}
+      </p>
+      <div class="actions">
+        <a class="button primary" href="/cv/">
+          Ver CV
+        </a>
+        <a class="button" href={author.github}>
+          GitHub <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+    <section>
+      <h2>Áreas de trabajo</h2>
+      {focusAreas.map(({ name, tools }) => (
+        <div class="skill">
+          <h3>{name}</h3>
+          <div class="chips">
+            {tools.map((t) => (
+              <span>{t}</span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  </div>
+</Page>

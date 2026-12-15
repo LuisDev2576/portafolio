@@ -1,0 +1,55 @@
+---
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import Page from '../layouts/Page.astro';
+import Cover from '../components/Cover.astro';
+import { featured, projectUrl } from '../data/projects';
+---
+
+<Page
+  title=""
+  section="projects"
+  description="Portafolio de Luis Daniel Martínez. Aplicaciones web y móviles, visualización 3D y automatización con demos interactivas."
+>
+  <section class="intro">
+    <div>
+      <h1>
+        Desarrollador
+        <br />
+        de <span>software.</span>
+      </h1>
+      <p>Aplicaciones web, móviles y experiencias 3D.</p>
+    </div>
+    <div class="sculpture">
+      <img src="/assets/escultura.webp" width="966" height="570" alt="" fetchpriority="high" />
+    </div>
+  </section>
+  <section class="selected" aria-labelledby="trabajo">
+    <div class="section-header">
+      <h2 id="trabajo">
+        Proyectos<span class="long"> destacados</span>
+      </h2>
+      <a href="/proyectos/">
+        Ver todos <ArrowRight size={18} aria-hidden="true" />
+      </a>
+    </div>
+    <div class="project-grid">
+      {featured.map((project) => (
+        <a class="tile" href={projectUrl(project)}>
+          <Cover project={project} />
+          <div class="tile-body">
+            <h3>
+              {project.name}
+              <ArrowUpRight size={21} aria-hidden="true" />
+            </h3>
+            <p>{project.area}</p>
+            <div class="chips">
+              {project.tech.slice(0, 2).map((tech) => (
+                <span>{tech}</span>
+              ))}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Page>

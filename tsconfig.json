@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "src/**/*", "tests/**/*.ts", "playwright.config.ts"],
+  "exclude": ["dist", ".review"],
+  "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true }
+}

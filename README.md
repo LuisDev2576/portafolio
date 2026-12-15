@@ -1,0 +1,47 @@
+# Estudio azul · Luis Daniel Martínez
+
+[Portafolio público](https://luisdev2576.web.app/) · [Proyectos](https://luisdev2576.web.app/proyectos/) · [Currículum breve](https://luisdev2576.web.app/cv/)
+
+![Estudio azul, portafolio de Luis Daniel Martínez](public/assets/estudio-azul.jpg)
+
+Sitio personal de desarrollo de software. Astro genera una página HTML por proyecto. Las galerías, los videos y las demos funcionan con TypeScript en el navegador. El sitio se sirve desde Firebase Hosting, sin cuentas de visitante, servicios de seguimiento ni conexiones a los datos internos de los proyectos.
+
+## Qué se puede probar
+
+| Proyecto | Experiencia |
+| --- | --- |
+| [Casa soñada](https://luisdev2576.web.app/proyectos/casa-sonada/) | Capturas de la web, cambios de iluminación, seis sistemas y una maqueta 3D que se puede girar. |
+| [Áurea Studio](https://luisdev2576.web.app/proyectos/aurea-studio/) | Capturas del editor y una comparación ilustrativa de tres acabados. |
+| [iDOC](https://luisdev2576.web.app/proyectos/idoc/) | Localización de cajas en una bodega de ejemplo. |
+| [LicitaRadar](https://luisdev2576.web.app/proyectos/licitaradar/) | Priorización de convocatorias ficticias para distintos perfiles de empresa. |
+| [Día a día](https://luisdev2576.web.app/proyectos/dia-a-dia/) | Recreación web del seguimiento de hábitos de la aplicación Android. |
+
+El repositorio contiene el código del portafolio y los recursos preparados para su presentación pública. Las demostraciones se ejecutan localmente y se reinician al recargar la página.
+
+## Desarrollo
+
+Usa Node.js 24.16 o posterior de la rama 24, npm y Google Chrome para las pruebas.
+
+```sh
+npm ci
+npm run dev
+```
+
+- `npm run check` revisa los tipos de Astro y TypeScript.
+- `npm run format` aplica el formato de Prettier.
+- `npm run build` genera el sitio estático en `dist/`.
+- `npm run preview` permite revisar esa compilación en local.
+- `npm run verify` comprueba el formato y los tipos, compila y ejecuta Playwright en móvil y escritorio. Incluye navegación, demos, reproducción de videos, rutas, descargas, uso sin JavaScript y comprobaciones automáticas de accesibilidad con axe.
+- `BASE_URL=https://luisdev2576.web.app npm test` prueba la versión pública con un perfil de navegador limpio.
+
+## Contenido
+
+El perfil se mantiene en [site.ts](src/data/site.ts). Los textos, las tecnologías, los enlaces y el orden de cada galería están en [projects.ts](src/data/projects.ts). Cada carpeta de [public/media](public/media) contiene las imágenes WebP y el video MP4 de su ficha.
+
+Después de editar el perfil o los proyectos, ejecuta `npm run assets` para actualizar el PDF y las imágenes para compartir. Revisa los archivos generados y vuelve a compilar. La maqueta de Casa soñada se carga bajo demanda, con una vista estática de respaldo.
+
+## Publicación
+
+[firebase.json](firebase.json) configura las cabeceras, la caché y el directorio que sirve Hosting. Cada URL tiene su propio archivo y las rutas inexistentes reciben una respuesta 404.
+
+Con la CLI de Firebase instalada y una cuenta con acceso al proyecto `luisdev2576`, `npm run deploy` valida el sitio y publica únicamente Hosting. Es posible comprobar las cabeceras en local con `firebase emulators:start --only hosting --project luisdev2576` después de compilar. El emulador usa el puerto 5427.

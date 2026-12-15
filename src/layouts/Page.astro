@@ -1,0 +1,104 @@
+---
+import '@fontsource-variable/dm-sans/wght.css';
+import { ArrowUpRight, CodeXml } from '@lucide/astro';
+import { author } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  section?: 'projects' | 'profile' | 'cv';
+  image?: string;
+  noindex?: boolean;
+}
+const {
+  title,
+  description,
+  section,
+  image = '/assets/estudio-azul.jpg',
+  noindex = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const label = title ? title + ' · ' + author.name : author.name + ' · ' + author.role;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101827" media="(prefers-color-scheme: dark)" />
+    <title>{label}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={author.name} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={author.name} />
+    <meta property="og:title" content={label} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={label} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <a class="skip" href="#principal">
+      Ir al contenido
+    </a>
+    <div class="shell">
+      <header class="masthead">
+        <a class="identity" href="/" title="Inicio">
+          <span class="mark" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+          <span>
+            Luis <span class="middle">Daniel </span>Martínez
+          </span>
+        </a>
+        <nav aria-label="Principal">
+          <a
+            class="nav-projects"
+            href="/proyectos/"
+            aria-current={section === 'projects' ? 'page' : undefined}
+          >
+            Proyectos
+          </a>
+          <a href="/perfil/" aria-current={section === 'profile' ? 'page' : undefined}>
+            Perfil
+          </a>
+          <a
+            class="cv-link"
+            href="/cv/"
+            title="Currículum breve"
+            aria-current={section === 'cv' ? 'page' : undefined}
+          >
+            <span>
+              <span class="see">Ver </span>CV
+            </span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </nav>
+      </header>
+      <main id="principal">
+        <slot />
+      </main>
+      <footer class="footer">
+        <span>{author.name}</span>
+        <a href={author.github} rel="me">
+          <CodeXml size={17} aria-hidden="true" /> GitHub <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      </footer>
+    </div>
+  </body>
+</html>

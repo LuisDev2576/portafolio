@@ -1,0 +1,14 @@
+---
+import Page from '../layouts/Page.astro';
+import { ArrowRight } from '@lucide/astro';
+---
+
+<Page title="Página no encontrada" description="Esta dirección no existe." noindex>
+  <section class="not-found">
+    <p class="eyebrow">Error 404</p>
+    <h1>Esta página no existe.</h1>
+    <a class="button primary" href="/proyectos/">
+      Ver proyectos <ArrowRight size={18} aria-hidden="true" />
+    </a>
+  </section>
+</Page>

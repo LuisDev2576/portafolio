@@ -1,0 +1,240 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { projects, projectUrl, type Project } from '../src/data/projects';
+
+const routes = ['/', '/perfil/', '/cv/', '/proyectos/', ...projects.map(projectUrl)];
+const domain = 'https://luisdev2576.web.app';
+
+const faults = new WeakMap<Page, string[]>();
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  faults.set(page, errors);
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => {
+    if (r.status() >= 400 && !r.url().endsWith('/ruta-no-publicada/'))
+      errors.push(r.status() + ' ' + r.url());
+  });
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text());
+  });
+});
+test.afterEach(async ({ page }) => expect(faults.get(page)).toEqual([]));
+
+async function checkImage(page: Page, selector: string) {
+  await expect
+    .poll(() =>
+      page.locator(selector).evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0),
+    )
+    .toBe(true);
+}
+
+test('la portada lleva a los cinco proyectos, al perfil y a un PDF descargable', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.tile')).toHaveCount(3);
+  await page.getByRole('link', { name: 'Ver todos' }).click();
+  await expect(page.locator('.worklist a')).toHaveCount(projects.length);
+  await page.locator('.worklist a').first().click();
+  for (const p of projects) {
+    await page.locator('.project-picker').getByTitle(p.name, { exact: true }).click();
+    await expect(page.locator('h1')).toHaveText(p.name + '.');
+    await expect(page.locator('.project-picker [aria-current]')).toHaveAttribute('href', projectUrl(p));
+  }
+  await page.getByRole('link', { name: 'Perfil' }).click();
+  await page.locator('.profile').getByRole('link', { name: 'Ver CV', exact: true }).click();
+  const downloaded = page.waitForEvent('download');
+  await page.locator('[download]').click();
+  const pdf = await downloaded;
+  expect(await pdf.failure()).toBe(null);
+  expect(pdf.suggestedFilename()).toBe('luis-daniel-martinez.pdf');
+});
+
+async function tryDemo(page: Page, p: Project) {
+  await page.locator('[data-try]').click();
+  await expect(page.locator('[data-demo]')).toBeVisible();
+  switch (p.slug) {
+    case 'casa-sonada': {
+      const canvas = page.locator('.model-stage.ready canvas');
+      await expect(canvas).toBeVisible();
+      const content = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL().slice(-9500));
+      const snapshot = await content();
+      await page.locator('[data-rotation="30"]').click();
+      await expect.poll(content).not.toBe(snapshot);
+      await page.locator('[data-rotation="0"]').click();
+      await expect.poll(content).toBe(snapshot);
+      const box = (await canvas.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.35, { steps: 6 });
+      await page.mouse.up();
+      await expect.poll(content).not.toBe(snapshot);
+      break;
+    }
+    case 'aurea-studio':
+    case 'idoc': {
+      const options = page.locator('[data-source]');
+      for (const option of await options.all()) {
+        await option.click();
+        await expect(option).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator('[data-demo-image]')).toHaveAttribute(
+          'src',
+          (await option.getAttribute('data-source'))!,
+        );
+        await checkImage(page, '[data-demo-image]');
+      }
+      if (p.slug === 'idoc') await expect(page.locator('[data-location]')).toContainText('Estante C');
+      break;
+    }
+    case 'licitaradar': {
+      for (const sector of [2, 1, 0]) {
+        await page.locator('[data-sector]').nth(sector).click();
+        await expect(page.locator('[data-offer]').first()).toHaveAttribute(
+          'data-offer',
+          String(sector),
+        );
+      }
+      break;
+    }
+    case 'dia-a-dia': {
+      await expect(page.locator('[data-progress]')).toContainText('3 de 4');
+      await page.locator('[data-habit="2"]').click();
+      await expect(page.locator('[data-progress]')).toContainText('4 de 4');
+      await page.locator('[data-day="2"]').click();
+      await expect(page.locator('[data-progress]')).toContainText('3 de 4');
+      await page.locator('[data-day="4"]').click();
+      await expect(page.locator('[data-progress]')).toContainText('4 de 4');
+      break;
+    }
+  }
+  await page.locator('.expand').click();
+  await expect(page.locator('dialog [data-demo]')).toBeVisible();
+  await page.locator('[data-close]').click();
+  await expect(page.locator('.normal-view .viewer')).toBeVisible();
+  await page.locator('[data-try]').click();
+  await expect(page.locator('[data-photo]')).toBeVisible();
+}
+
+for (const project of projects) {
+  test(project.name + ' · imágenes, ampliación, video y demo', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto(projectUrl(project));
+    await expect(page.locator('[data-try]')).toBeVisible();
+    expect(requests.some((url) => url.endsWith('.mp4') || url.endsWith('.bin'))).toBe(false);
+    await expect(page.locator('[data-slide]')).toHaveCount(project.slides.length);
+    for (const slide of project.slides) {
+      await page.locator('[data-name="' + slide.image + '"]').click();
+      await expect(page.locator('[data-photo] img')).toHaveAttribute('alt', slide.alt);
+      await checkImage(page, '[data-photo] img');
+      if (slide.image === 'sistemas') {
+        for (let i = 1; i <= 6; i++) {
+          await page.locator('[data-step="1"]').click();
+          await expect(page.locator('[data-photo] img')).toHaveAttribute(
+            'src',
+            '/media/casa-sonada/red-' + (i % 6) + '.webp',
+          );
+          await checkImage(page, '[data-photo] img');
+        }
+      }
+    }
+    await page.locator('.expand').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('[data-slide="0"]')).toHaveAttribute('aria-current', 'true');
+    await page.locator('[data-magnify]').click();
+    await expect(page.locator('.screen')).toBeFocused();
+    expect(await page.locator('.screen').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.expand')).toBeFocused();
+    await page.locator('[data-play]').click();
+    const player = page.locator('video');
+    await expect(player).toBeVisible();
+    await expect
+      .poll(() => player.evaluate((el: HTMLVideoElement) => el.currentTime))
+      .toBeGreaterThan(0.1);
+    expect(await player.evaluate((el: HTMLVideoElement) => el.duration)).toBeGreaterThan(7);
+    await page.locator('[data-play]').click();
+    await expect(player).toBeHidden();
+    expect(await player.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+    await tryDemo(page, project);
+  });
+}
+
+test('rutas públicas, metadatos, enlaces y página 404', async ({ page, request }) => {
+  const links = new Set<string>();
+  for (const path of routes) {
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', domain + path);
+    const social = await page.locator('meta[property="og:image"]').getAttribute('content');
+    links.add(new URL(social!).pathname);
+    for (const href of await page
+      .locator('a[href],link[href],img[src],video[src],script[src]')
+      .evaluateAll((nodes) =>
+        nodes.map((el) => el.getAttribute('href') || el.getAttribute('src') || ''),
+      )) {
+      if (href.startsWith('/')) links.add(href);
+    }
+  }
+  links.add('/robots.txt');
+  links.add('/sitemap-0.xml');
+  const urls = [...links];
+  while (urls.length) {
+    await Promise.all(
+      urls.splice(0, 5).map(async (path) => {
+        const res = await request.head(path);
+        expect(res.status(), path).toBe(200);
+        if (path.endsWith('.mp4')) expect(res.headers()['content-type']).toContain('video/mp4');
+        if (path.endsWith('.pdf')) expect(res.headers()['content-type']).toContain('application/pdf');
+      }),
+    );
+  }
+  expect((await page.goto('/ruta-no-publicada/'))?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Esta página no existe.');
+});
+
+test('sin desbordamiento en pantallas estrechas y tabletas', async ({ page }, info) => {
+  const widths = info.project.name === 'móvil' ? [320, 375, 430] : [704, 768, 1024, 1440];
+  for (const path of routes) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 824 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, [path, width].join(' ')).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('accesibilidad automática WCAG A y AA', async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const path of routes) {
+    await page.goto(path);
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    const problems = result.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
+    expect.soft(problems, path).toEqual([]);
+  }
+});
+
+test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    await page.goto('/proyectos/casa-sonada/');
+    await expect(page.locator('h1')).toHaveText('Casa soñada.');
+    await expect(page.locator('[data-try]')).toBeHidden();
+    await expect(page.locator('[data-play]')).toHaveAttribute(
+      'href',
+      '/media/casa-sonada/recorrido.mp4',
+    );
+    await page.locator('[data-name=noche]').click();
+    await expect(page).toHaveURL(/noche\.webp$/);
+  } finally {
+    await page.close();
+  }
+});

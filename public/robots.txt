@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://luisdev2576.web.app/sitemap-index.xml

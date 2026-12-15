@@ -1,0 +1,23 @@
+---
+import { cover, projectUrl, projects, type Slug } from '../data/projects';
+const { slug } = Astro.props as { slug: Slug };
+const short: Record<Slug, string> = {
+  'aurea-studio': 'Áurea',
+  'casa-sonada': 'Casa',
+  idoc: 'iDOC',
+  licitaradar: 'Radar',
+  'dia-a-dia': 'Día a día',
+};
+---
+
+<nav class="project-picker" aria-label="Elegir proyecto">
+  {projects.map((p) => (
+    <a href={projectUrl(p)} title={p.name} aria-current={p.slug === slug ? 'page' : undefined}>
+      <span class="thumb">
+        <img alt="" src={cover(p, true)} width="36" height="36" />
+      </span>
+      <span class="full-name">{p.name}</span>
+      <span class="short-name">{short[p.slug]}</span>
+    </a>
+  ))}
+</nav>

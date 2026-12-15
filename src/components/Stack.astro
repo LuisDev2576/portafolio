@@ -1,0 +1,29 @@
+---
+import { Atom, Box, Cloud, Database, Flame, Orbit, Shapes, Smartphone } from '@lucide/astro';
+const { items } = Astro.props as { items: string[] };
+const symbols: Record<string, typeof Box> = {
+  React: Atom,
+  Blender: Orbit,
+  Firebase: Flame,
+  Firestore: Database,
+  'Three.js': Box,
+  WebGL: Shapes,
+  'Cloud Functions': Cloud,
+  Android: Smartphone,
+};
+const initials: Record<string, string> = { JavaScript: 'JS', TypeScript: 'TS', HTML: '5', CSS: '3' };
+---
+
+<ul class="stack chips">
+  {items.map((label) => {
+    const Mark = symbols[label];
+    return (
+      <li>
+        <i aria-hidden="true" data-skill={label}>
+          {Mark ? <Mark size={16} stroke-width={2} /> : initials[label]}
+        </i>
+        {label}
+      </li>
+    );
+  })}
+</ul>

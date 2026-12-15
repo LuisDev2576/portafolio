@@ -1,0 +1,101 @@
+---
+import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn, ZoomOut } from '@lucide/astro';
+import { media, type Project } from '../data/projects';
+import Demo from './Demo.astro';
+const { project: p } = Astro.props as { project: Project };
+const first = p.slides[0];
+const video = '/media/' + p.slug + '/recorrido.mp4';
+---
+
+<section class="gallery" aria-label={'Galería de ' + p.name}>
+  <div class="normal-view">
+    <div class="viewer">
+      <div class="current">
+        <figure class="stage photo" data-photo data-image={first.image}>
+          <div class="screen">
+            <span class="browser-tools" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            <img
+              src={media(p, first.image)}
+              alt={first.alt}
+              width="1080"
+              height="800"
+              fetchpriority="high"
+            />
+          </div>
+        </figure>
+        {p.slug === 'casa-sonada' && (
+          <div hidden class="demo-bar systems" aria-label="Sistemas de la casa" role="group">
+            <button data-step="-1" aria-label="Sistema anterior">
+              <ChevronLeft size={19} />
+            </button>
+            <span data-network role="status">
+              Agua · 1 de 6
+            </span>
+            <button data-step="1" aria-label="Sistema siguiente">
+              <ChevronRight size={19} />
+            </button>
+          </div>
+        )}
+        <div data-film hidden>
+          <div class="stage video-stage">
+            <video
+              controls
+              muted
+              playsinline
+              preload="none"
+              src={video}
+              aria-label={'Recorrido de ' + p.name}
+              aria-describedby="transcript"
+            >
+              <a href={video}>Ver el video</a>
+            </video>
+          </div>
+          <p class="demo-note" id="transcript">
+            {p.transcript}
+          </p>
+        </div>
+        <Demo project={p} />
+        <a class="expand" href={media(p, first.image)} aria-label="Ampliar imagen">
+          <span>
+            <Maximize2 size={17} aria-hidden="true" />
+          </span>
+        </a>
+      </div>
+      <div class="filmstrip" role="group" aria-label="Seleccionar imagen">
+        {p.slides.map(({ image, label, alt, detail }, i) => (
+          <a
+            href={media(p, image)}
+            data-slide={i}
+            data-name={image}
+            data-alt={alt}
+            data-description={detail || p.technical}
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            <span>
+              <img src={media(p, image, true)} width="180" height="126" alt="" loading="lazy" />
+            </span>
+            {label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+  <dialog aria-label={'Vista ampliada de ' + p.name}>
+    <div class="dialog-title">
+      <b>{p.name}</b>
+      <button type="button" data-magnify aria-label="Acercar imagen" aria-pressed="false">
+        <ZoomIn class="inactive" size={21} />
+        <ZoomOut class="active" size={21} />
+      </button>
+      <button type="button" data-close aria-label="Cerrar vista ampliada" autofocus>
+        <X size={21} />
+      </button>
+    </div>
+    <div class="zoom-view"></div>
+  </dialog>
+  <span class="sr-only" role="status" data-announcement></span>
+</section>

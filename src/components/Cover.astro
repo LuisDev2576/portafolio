@@ -1,0 +1,19 @@
+---
+import { cover, type Project } from '../data/projects';
+const { project, small = false } = Astro.props as { project: Project; small?: boolean };
+---
+
+<span class:list={['cover', { 'cover-house': project.slug === 'casa-sonada' }]} aria-hidden="true">
+  {project.slug === 'casa-sonada' ? (
+    <span class="house-card">
+      <span class="browser-tools">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <img src={cover(project, small)} width="875" height="802" alt="" decoding="async" />
+    </span>
+  ) : (
+    <img src={cover(project, small)} alt="" width="820" height="545" decoding="async" />
+  )}
+</span>
