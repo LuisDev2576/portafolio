@@ -33,14 +33,18 @@ export const projects: Project[] = [
     area: 'Recorrido web interactivo',
     type: 'Web interactiva',
     summary:
-      'Convertí mi modelo de Blender en una web para recorrer 13 espacios de día y de noche, consultar el plano y explorar seis sistemas de la casa.',
+      'En Dream House llevé mi maqueta de Blender a la web. Puedes recorrer 13 espacios de día y de noche, consultar el plano y explorar seis sistemas de la casa.',
     technical:
       'Preparé 26 imágenes WebP. JavaScript precarga cada vista y sincroniza la iluminación entre la galería, las miniaturas y el visor. La web funciona sin conexión.',
     tech: ['JavaScript', 'Blender', 'HTML', 'CSS'],
     action: 'Modelo 3D',
-    duration: '0:11',
+    duration: '1:20',
+    featuredVideo: {
+      title: 'Del plano a la web',
+      src: '/media/casa-sonada/recorrido.mp4?v=74537e67',
+    },
     transcript:
-      'La web cambia la iluminación de la cocina de día a noche. Después se ven el plano, el sistema de agua y las vistas de los paneles y las baterías.',
+      'La cubierta se eleva sobre la maqueta de Dream House. En la web elijo la sala, cambio la iluminación de día a noche y amplío el plano. En la maqueta sigo el recorrido del agua hasta la cocina y el de la electricidad hasta la sala. Al anochecer, la casa se ilumina con la energía que captaron 47 paneles solares y almacenaron 12 baterías.',
     demoNote: 'Versión interactiva de la maqueta de Blender.',
     demoDetail:
       'Modelé los espacios y el mobiliario en Blender. Usé esas vistas como referencia para generar con GPT los interiores que aparecen en la web.',
@@ -260,8 +264,10 @@ export const projectUrl = (p: Project) => '/proyectos/' + p.slug + '/';
 export const media = (p: Project, image: string, small = false) =>
   '/media/' + p.slug + '/' + image + (small ? '-sm' : '') + '.webp';
 export const cover = (p: Project, small = false) => {
-  if (p.slug === 'idoc') return media(p, small ? 'miniatura' : 'fotograma-sm');
-  return media(p, p.slug === 'casa-sonada' ? 'inicio' : 'portada', small);
+  if (p.slug === 'idoc' || p.slug === 'casa-sonada') {
+    return media(p, small ? 'miniatura' : 'fotograma-sm');
+  }
+  return media(p, 'portada', small);
 };
 export const featured = ['aurea-studio', 'casa-sonada', 'idoc'].map((slug) =>
   projects.find((p) => p.slug === slug)!,

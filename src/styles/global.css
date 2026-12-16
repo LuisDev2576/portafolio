@@ -331,43 +331,6 @@ main {
 :is(.tile, .worklist a):hover .cover > img {
   transform: scale(1.05);
 }
-.cover-house {
-  background: linear-gradient(134deg, #c7b39e, #f3eee4 49%, #c2af96);
-}
-.cover-house::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    64deg,
-    transparent 0%,
-    #fbf3de52 7%,
-    #ae8d6875 8%,
-    transparent 15%
-  );
-  filter: blur(5px);
-  opacity: 0.65;
-}
-.house-card {
-  position: absolute;
-  left: 8.75%;
-  top: 11.5%;
-  width: 82.5%;
-  border-radius: 5px;
-  box-shadow:
-    0 7px 20px #371e163d,
-    0 0 0 0.7px #d9ccbe;
-  background: #f7f6f3;
-  overflow: hidden;
-  transform: rotate(-3deg);
-  transition: transform 0.4s;
-}
-.house-card img {
-  width: 100%;
-}
-:is(.tile, .worklist a):hover .house-card {
-  transform: translateY(-3%) rotate(-1deg);
-}
 .browser-tools {
   display: flex;
   gap: 1.3%;
@@ -606,10 +569,6 @@ main {
     height: clamp(92px, 26cqw, 132px);
     aspect-ratio: auto;
     border-radius: 10px;
-  }
-  .house-card {
-    width: 92%;
-    left: 4%;
   }
   .tile h3 {
     margin: 0;

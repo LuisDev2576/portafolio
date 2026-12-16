@@ -45,12 +45,7 @@
   object-fit: cover;
   transition: transform 0.25s;
 }
-.project-picker a:first-child img {
-  object-position: 12% 91%;
-  transform: scale(2);
-  transform-origin: 19% 87%;
-}
-.project-picker a:not(:first-child):hover img {
+.project-picker a:hover img {
   transform: scale(1.12);
 }
 .short-name {

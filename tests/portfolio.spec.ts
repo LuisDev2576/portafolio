@@ -161,25 +161,33 @@ for (const project of projects) {
 
 const films = [
   { slug: 'aurea-studio', name: 'Áurea Studio', label: '0:55', duration: 55, cues: 9 },
+  { slug: 'casa-sonada', name: 'Casa soñada', label: '1:20', duration: 80, cues: 14 },
   { slug: 'idoc', name: 'iDOC', label: '1:23', duration: 83, cues: 26 },
 ];
 
-test('se puede pausar iDOC sin detener el avance de Áurea', async ({ page }) => {
+test('los avances de la portada se pueden pausar por separado', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   const clips = page.locator('.tile [data-clip]');
+  await expect(clips).toHaveCount(films.length);
   const playing = () =>
     clips.evaluateAll((videos: HTMLVideoElement[]) =>
-      videos.map((v) => v.currentTime > 0 && !v.paused),
+      videos
+        .filter((v) => v.currentTime > 0 && !v.paused)
+        .map((v) => v.closest<HTMLElement>('[data-film-preview]')!.dataset.filmPreview)
+        .sort(),
     );
   await clips.last().scrollIntoViewIfNeeded();
-  await expect.poll(playing).toEqual([true, true]);
-  await page.getByRole('button', { name: 'Pausar vista previa de iDOC' }).click();
-  await expect.poll(playing).toEqual([true, false]);
-  await page.getByRole('button', { name: 'Pausar vista previa de Áurea Studio' }).click();
-  await page.getByRole('button', { name: 'Reproducir vista previa de iDOC' }).click();
-  await expect.poll(playing).toEqual([false, true]);
+  const all = films.map((film) => film.slug).sort();
+  await expect.poll(playing).toEqual(all);
+  for (const film of films) {
+    await page.getByRole('button', { name: 'Pausar vista previa de ' + film.name }).click();
+    await expect.poll(playing).toEqual(all.filter((slug) => slug !== film.slug));
+    await page.getByRole('button', { name: 'Reproducir vista previa de ' + film.name }).click();
+    await expect.poll(playing).toEqual(all);
+  }
 });
+
 for (const film of films) {
   test(film.name + ' · del avance silencioso al video completo con sonido', async ({ page }) => {
     const folder = '/media/' + film.slug + '/';
@@ -403,7 +411,7 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
       await page.getByRole('link', { name: new RegExp(film.name) }).click();
       await expect(page.locator('[data-play]')).toHaveAttribute(
         'href',
-        new RegExp('/media/' + film.slug + '/recorrido[.]mp4'),
+        new RegExp('^/media/' + film.slug + '/recorrido[.]mp4[?]v=[a-f0-9]{8}$'),
       );
       await expect(page.locator('[data-toggle-clip]')).toBeHidden();
       await expect(page.locator('[data-clip]')).toHaveAttribute(
@@ -414,12 +422,10 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
     await page.goto('/proyectos/casa-sonada/');
     await expect(page.locator('h1')).toHaveText('Casa soñada.');
     await expect(page.locator('[data-try]')).toBeHidden();
-    await expect(page.locator('[data-play]')).toHaveAttribute(
-      'href',
-      '/media/casa-sonada/recorrido.mp4',
-    );
     await page.locator('[data-name=noche]').click();
     await expect(page).toHaveURL(/noche\.webp$/);
+    await page.goto('/proyectos/dia-a-dia/');
+    await expect(page.locator('[data-play]')).toHaveAttribute('href', '/media/dia-a-dia/recorrido.mp4');
   } finally {
     await page.close();
   }
