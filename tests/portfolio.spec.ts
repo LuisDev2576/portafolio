@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { projects, projectUrl, type Project } from '../src/data/projects';
+import { readdirSync } from 'node:fs';
+import { featured, hiddenProjects, projects, projectUrl, type Project } from '../src/data/projects';
 
 const routes = ['/', '/perfil/', '/cv/', '/proyectos/', ...projects.map(projectUrl)];
 const domain = 'https://luisdev2576.web.app';
@@ -31,7 +32,7 @@ async function checkImage(page: Page, selector: string) {
 test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.tile')).toHaveCount(projects.length);
-  await expect(page.locator('.more .tile a')).toHaveCount(3);
+  await expect(page.locator('.more .tile a')).toHaveCount(projects.length - featured.length);
   for (const p of projects) {
     await expect(page.locator('.selected a[href="' + projectUrl(p) + '"]')).toHaveCount(1);
   }
@@ -51,6 +52,27 @@ test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable',
   expect(await pdf.failure()).toBe(null);
   expect(pdf.suggestedFilename()).toBe('luis-daniel-martinez.pdf');
 });
+
+for (const project of hiddenProjects) {
+  test(
+    project.name + ' · la ficha y sus recursos quedan fuera del sitio público',
+    async ({ request }) => {
+      const path = projectUrl(project);
+      const folder = '/media/' + project.slug + '/';
+      const files = readdirSync('public' + folder);
+      expect(files).toContain('recorrido.mp4');
+      for (const url of [path, ...files.map((file) => folder + file)]) {
+        expect((await request.head(url)).status(), url).toBe(404);
+      }
+      for (const url of [...routes, '/sitemap-0.xml']) {
+        const html = await (await request.get(url)).text();
+        expect(html.toLowerCase(), url).not.toContain(project.slug);
+      }
+      const pdf = await (await request.get('/assets/luis-daniel-martinez.pdf')).body();
+      expect(pdf.includes(Buffer.from(path))).toBe(false);
+    },
+  );
+}
 
 async function tryDemo(page: Page, p: Project) {
   await page.locator('[data-try]').click();
@@ -492,11 +514,13 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
     await expect(page.locator('[data-try]')).toBeHidden();
     await page.locator('[data-name=noche]').click();
     await expect(page).toHaveURL(/noche\.webp$/);
-    await page.goto('/proyectos/licitaradar/');
-    await expect(page.locator('[data-play]')).toHaveAttribute(
-      'href',
-      '/media/licitaradar/recorrido.mp4',
-    );
+    for (const project of projects.filter((p) => !p.featuredVideo)) {
+      await page.goto(projectUrl(project));
+      await expect(page.locator('[data-play]')).toHaveAttribute(
+        'href',
+        '/media/' + project.slug + '/recorrido.mp4',
+      );
+    }
   } finally {
     await page.close();
   }

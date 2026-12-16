@@ -9,6 +9,7 @@ export type Slide = {
 
 export type Project = {
   slug: Slug;
+  hidden?: boolean;
   name: string;
   area: string;
   type: string;
@@ -26,7 +27,7 @@ export type Project = {
   links?: { label: string; href: string }[];
 };
 
-export const projects: Project[] = [
+const catalog: Project[] = [
   {
     name: 'Casa soñada',
     slug: 'casa-sonada',
@@ -253,6 +254,7 @@ export const projects: Project[] = [
   {
     name: 'LicitaRadar',
     slug: 'licitaradar',
+    hidden: true,
     area: 'Análisis de licitaciones',
     type: 'Automatización',
     summary:
@@ -348,6 +350,9 @@ export const projects: Project[] = [
   },
 ];
 
+export const projects = catalog.filter((p) => !p.hidden);
+export const hiddenProjects = catalog.filter((p) => p.hidden);
+
 export const projectUrl = (p: Project) => '/proyectos/' + p.slug + '/';
 export const media = (p: Project, image: string, small = false) =>
   '/media/' + p.slug + '/' + image + (small ? '-sm' : '') + '.webp';
@@ -359,6 +364,6 @@ export const cover = (p: Project, small = false) => {
   }
   return media(p, 'portada', small);
 };
-export const featured = ['aurea-studio', 'casa-sonada', 'idoc'].map((slug) =>
-  projects.find((p) => p.slug === slug)!,
+export const featured = ['aurea-studio', 'casa-sonada', 'idoc'].flatMap((slug) =>
+  projects.filter((p) => p.slug === slug),
 );

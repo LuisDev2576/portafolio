@@ -1,5 +1,7 @@
+import { rm } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { hiddenProjects } from './src/data/projects.ts';
 
 export default defineConfig({
   site: 'https://luisdev2576.web.app',
@@ -7,6 +9,20 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap(),
+    {
+      name: 'project-visibility',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          // Astro copia public/ completo. Excluir solo las copias generadas en dist/.
+          for (const { slug } of hiddenProjects) {
+            if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('Slug de proyecto inválido');
+            await rm(new URL('media/' + slug + '/', dir), { recursive: true, force: true });
+          }
+        },
+      },
+    },
+  ],
   devToolbar: { enabled: false },
 });

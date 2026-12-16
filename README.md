@@ -14,7 +14,6 @@ Sitio personal de desarrollo de software. Astro genera una página HTML por proy
 | [Áurea Studio](https://luisdev2576.web.app/proyectos/aurea-studio/) | Video del diseño de una pulsera en 3D hasta su foto de producto, capturas del editor y una comparación de tres acabados. |
 | [iDOC](https://luisdev2576.web.app/proyectos/idoc/) | Video de la búsqueda del acta 17 en una bodega 3D y demo interactiva para ubicar cajas de archivo. |
 | [Funny Cat](https://luisdev2576.web.app/proyectos/funnycat/) | Catálogo de muebles para gatos. Elige entre tres modelos y diez telas para ver el producto y una vista previa del mensaje de WhatsApp. |
-| [LicitaRadar](https://luisdev2576.web.app/proyectos/licitaradar/) | Priorización de convocatorias ficticias para distintos perfiles de empresa. |
 | [Día a día](https://luisdev2576.web.app/proyectos/dia-a-dia/) | Capturas de la aplicación Android en teléfono y tableta con datos de ejemplo. La demo web permite marcar hábitos, filtrar por grupo y consultar el avance semanal. |
 
 El repositorio contiene el código del portafolio y los recursos preparados para su presentación pública. Las demostraciones se ejecutan localmente y se reinician al recargar la página.
@@ -48,6 +47,8 @@ npm run dev
 ## Contenido
 
 El perfil se mantiene en [site.ts](src/data/site.ts). Los textos, las tecnologías, los enlaces y el orden de cada galería están en [projects.ts](src/data/projects.ts). Cada carpeta de [public/media](public/media) contiene las imágenes WebP y el video MP4 de su ficha.
+
+Para ocultar temporalmente un proyecto, añade `hidden: true` a su ficha. Para volver a publicarlo, quita esa propiedad. En ambos casos, regenera el CV con `npm run assets` antes de desplegar. La compilación conserva los archivos originales en el repositorio y excluye de la web las fichas y los recursos ocultos.
 
 Al sustituir una película, actualiza sus dos avances, fotogramas y subtítulos junto con la duración y la descripción. Usa los ocho primeros caracteres del SHA-256 del MP4 completo en `featuredVideo.version` para que el navegador cargue juntos los archivos de la nueva versión.
 

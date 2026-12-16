@@ -138,13 +138,11 @@ export async function mountDemo(root: HTMLElement) {
           'Vista previa de la maqueta. No se pudo cargar el modelo interactivo.';
       }
       break;
-    case 'licitaradar':
-      mountOpportunities(root);
-      break;
     case 'dia-a-dia':
       mountWeek(root);
       break;
     default:
-      mountSamples(root);
+      if (root.querySelector('[data-sector]')) mountOpportunities(root);
+      else mountSamples(root);
   }
 }
