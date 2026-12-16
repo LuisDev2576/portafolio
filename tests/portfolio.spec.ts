@@ -34,7 +34,9 @@ test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable',
   await expect(page.locator('.tile')).toHaveCount(projects.length);
   await expect(page.locator('.more .tile a')).toHaveCount(projects.length - featured.length);
   for (const p of projects) {
-    await expect(page.locator('.selected a[href="' + projectUrl(p) + '"]')).toHaveCount(1);
+    const card = page.locator('.selected a[href="' + projectUrl(p) + '"]');
+    await expect(card.locator('p')).toHaveText(p.area);
+    await expect(card.locator('.chips span')).toHaveText(p.tech.slice(0, 2));
   }
   await page.getByRole('link', { name: 'Ver todos' }).click();
   await expect(page.locator('.worklist a')).toHaveCount(projects.length);
@@ -46,6 +48,7 @@ test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable',
   }
   await page.getByRole('link', { name: 'Perfil' }).click();
   await page.locator('.profile').getByRole('link', { name: 'Ver CV', exact: true }).click();
+  await expect(page.locator('.resume-project p')).toHaveText(projects.map((p) => p.summary));
   const downloaded = page.waitForEvent('download');
   await page.locator('[download]').click();
   const pdf = await downloaded;
@@ -77,6 +80,8 @@ for (const project of hiddenProjects) {
 async function tryDemo(page: Page, p: Project) {
   await page.locator('[data-try]').click();
   await expect(page.locator('[data-demo]')).toBeVisible();
+  await expect(page.locator('[data-note]')).toHaveText(p.demoDetail || p.technical);
+  await expect(page.locator('[data-demo] .demo-note')).toHaveText(p.demoNote);
   switch (p.slug) {
     case 'casa-sonada': {
       const canvas = page.locator('.model-stage.ready canvas');
@@ -194,10 +199,27 @@ for (const project of projects) {
     page.on('request', (r) => requests.push(r.url()));
     await page.goto(projectUrl(project));
     await expect(page.locator('[data-try]')).toBeVisible();
+    await expect(page.locator('[data-try] .inactive')).toHaveText(project.action);
+    await expect(page.locator('.summary .eyebrow')).toHaveText(project.type);
+    await expect(page.locator('.summary > p:last-child')).toHaveText(project.summary);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', project.summary);
+    await expect(page.locator('[data-note]')).toHaveText(project.technical);
+    const skills = page.locator('.stack [data-skill]');
+    expect(await skills.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('data-skill')))).toEqual(
+      project.tech,
+    );
+    await expect(page.locator('.ai dd')).toHaveText(project.ai?.items.map((item) => item.value) ?? []);
+    const links = page.locator('.live-links a');
+    await expect(links).toHaveCount(project.links?.length ?? 0);
+    for (const [index, link] of (project.links ?? []).entries()) {
+      await expect(links.nth(index)).toHaveText(link.label);
+      await expect(links.nth(index)).toHaveAttribute('href', link.href);
+    }
     expect(requests.some((url) => /\.(mp4|bin)$/.test(new URL(url).pathname))).toBe(false);
     await expect(page.locator('[data-slide]')).toHaveCount(project.slides.length);
     for (const slide of project.slides) {
       await page.locator('[data-name="' + slide.image + '"]').click();
+      await expect(page.locator('[data-note]')).toHaveText(slide.detail || project.technical);
       await expect(page.locator('[data-photo] img')).toHaveAttribute('alt', slide.alt);
       await checkImage(page, '[data-photo] img');
       if (slide.image === 'sistemas') {

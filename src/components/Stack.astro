@@ -1,13 +1,29 @@
 ---
-import { Atom, Box, Cloud, Database, Flame, Layers, Orbit, Shapes, Smartphone } from '@lucide/astro';
+import {
+  Atom,
+  Box,
+  Cloud,
+  Database,
+  FileImage,
+  Flame,
+  Layers,
+  Orbit,
+  Server,
+  Shapes,
+  Smartphone,
+} from '@lucide/astro';
 const { items } = Astro.props as { items: string[] };
 const symbols: Record<string, typeof Box> = {
   React: Atom,
   Blender: Orbit,
   Firebase: Flame,
+  'Firebase Auth': Flame,
+  'Firebase Hosting': Flame,
   Firestore: Database,
+  'Node.js': Server,
   'Three.js': Box,
   WebGL: Shapes,
+  WebP: FileImage,
   'Cloud Functions': Cloud,
   Android: Smartphone,
   'Jetpack Compose': Layers,

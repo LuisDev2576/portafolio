@@ -182,7 +182,8 @@
   color: #ffde63;
   border-radius: 4px;
 }
-[data-skill='Kotlin'] {
+[data-skill='Kotlin'],
+[data-skill='Kotlin Multiplatform'] {
   clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%);
   background: linear-gradient(35deg, #613cea, #9c43d7 62%, #f56630);
 }
@@ -199,15 +200,19 @@
 [data-skill='Blender'] {
   color: light-dark(#cf5012, #ffad6b);
 }
-[data-skill='Firebase'] svg {
+[data-skill='Firebase'] svg,
+[data-skill='Firebase Auth'] svg,
+[data-skill='Firebase Hosting'] svg {
   fill: #ffc340;
   stroke: #ef7823;
 }
 [data-skill='Android'],
+[data-skill='Node.js'],
 [data-skill='WebGL'] {
   color: light-dark(#087751, #62d8a9);
 }
 [data-skill='React'],
+[data-skill='WebP'],
 [data-skill='Jetpack Compose'],
 [data-skill='Firestore'],
 [data-skill='Cloud Functions'] {
