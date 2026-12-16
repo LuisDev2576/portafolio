@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { ensureCv } from './scripts/ensure-cv.mjs';
 import { hiddenProjects } from './src/data/projects.ts';
 
 export default defineConfig({
@@ -10,6 +11,7 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } },
   integrations: [
+    { name: 'original-cv', hooks: { 'astro:config:setup': ensureCv } },
     sitemap(),
     {
       name: 'project-visibility',

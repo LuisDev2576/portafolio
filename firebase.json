@@ -3,7 +3,26 @@
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/*.map"],
     "trailingSlash": true,
+    "redirects": [
+      {
+        "regex": "^/cv(/(index\\.html)?)?$",
+        "destination": "/assets/CV_Luis_Martinez.pdf",
+        "type": 302
+      },
+      {
+        "source": "/assets/luis-daniel-martinez.pdf",
+        "destination": "/assets/CV_Luis_Martinez.pdf",
+        "type": 302
+      }
+    ],
     "headers": [
+      {
+        "source": "/assets/CV_Luis_Martinez.pdf",
+        "headers": [
+          { "key": "Content-Disposition", "value": "attachment; filename=\"CV_Luis_Martinez.pdf\"" },
+          { "key": "X-Robots-Tag", "value": "noindex, noarchive" }
+        ]
+      },
       {
         "source": "**",
         "headers": [

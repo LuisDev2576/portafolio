@@ -1,13 +1,14 @@
 ---
 import '@fontsource-variable/dm-sans/wght.css';
 import { ArrowUpRight, CodeXml } from '@lucide/astro';
+import CvLink from '../components/CvLink.astro';
 import { author } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
-  section?: 'projects' | 'profile' | 'cv';
+  section?: 'projects' | 'profile';
   image?: string;
   noindex?: boolean;
 }
@@ -75,17 +76,7 @@ const label = title ? title + ' · ' + author.name : author.name + ' · ' + auth
           <a href="/perfil/" aria-current={section === 'profile' ? 'page' : undefined}>
             Perfil
           </a>
-          <a
-            class="cv-link"
-            href="/cv/"
-            title="Currículum breve"
-            aria-current={section === 'cv' ? 'page' : undefined}
-          >
-            <span>
-              <span class="see">Ver </span>CV
-            </span>
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <CvLink compact />
         </nav>
       </header>
       <main id="principal">

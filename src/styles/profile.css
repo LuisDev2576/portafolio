@@ -1,0 +1,190 @@
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 41fr) minmax(0, 51fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'bio career' 'work career' 'work practice';
+  gap: clamp(32px, 4cqw, 46px) 8cqw;
+  padding-top: 2cqw;
+}
+.profile h2 {
+  margin-bottom: clamp(15px, 1.8cqw, 22px);
+}
+.bio {
+  grid-area: bio;
+}
+.bio h1 {
+  font-size: clamp(2.5rem, 5.3cqw, 3.85rem);
+  line-height: 1.04;
+}
+.bio h1 span,
+.work-product h4 svg {
+  color: var(--accent);
+}
+.role {
+  font-size: clamp(1.13rem, 2.15cqw, 1.55rem);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.28;
+  margin: 18px 0 12px;
+}
+.intro-text {
+  font-size: clamp(1rem, 1.58cqw, 1.13rem);
+  line-height: 1.57;
+}
+.where,
+.bio .social,
+.job-heading,
+.work-product h4 {
+  display: flex;
+  align-items: center;
+}
+.where {
+  gap: 7px;
+  margin: 19px 0 23px;
+  font-size: 0.925rem;
+}
+.bio .actions {
+  gap: 5px clamp(16px, 2cqw, 24px);
+}
+.bio .social {
+  min-height: 44px;
+  gap: 4px;
+  font-size: clamp(0.9rem, 1.45cqw, 1rem);
+  font-weight: 700;
+}
+.bio .social:hover,
+.portfolio-links a:hover {
+  color: var(--accent);
+}
+.bio .social:hover svg {
+  transform: translate(2px, -2px);
+}
+.career {
+  grid-area: career;
+}
+.employer,
+.portfolio-links li {
+  border-top: 1px solid var(--rule);
+}
+.employer {
+  padding-top: 20px;
+}
+.employer + .employer {
+  margin-top: 22px;
+}
+.job-heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.job-heading span {
+  font-size: 0.83rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.employer p {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.employer .job-title {
+  margin-top: 4px;
+  font-size: 0.95rem;
+}
+.work-product {
+  margin-top: 22px;
+}
+.work-product h4 {
+  gap: 8px;
+  font-size: clamp(1rem, 1.54cqw, 1.1rem);
+  line-height: 1.3;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.work-product .chips,
+.practice .chips {
+  margin-top: 12px;
+}
+.practice {
+  grid-area: practice;
+}
+.practice h2 {
+  margin-bottom: 12px;
+}
+.portfolio-links {
+  grid-area: work;
+}
+.portfolio-links a {
+  display: grid;
+  grid-template-columns: clamp(56px, 6.7cqw, 74px) 1fr auto;
+  align-items: center;
+  gap: clamp(10px, 1.35cqw, 16px);
+  padding: 13px 0;
+}
+.portfolio-links a:hover svg {
+  transform: translateX(3px);
+}
+.portfolio-links .cover {
+  border-radius: 7px;
+}
+.portfolio-links strong {
+  font-size: 1.05rem;
+  letter-spacing: -0.03em;
+}
+.project-tools {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .profile {
+    grid-template-areas: 'bio career' 'work career' 'practice practice';
+  }
+  .practice {
+    border-top: 1px solid var(--rule);
+    padding-top: 26px;
+  }
+}
+@media (max-width: 980px) {
+  .profile {
+    column-gap: 5cqw;
+  }
+  .bio .button {
+    padding-inline: 13px;
+  }
+  .job-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 760px) {
+  .profile {
+    grid-template-areas: 'bio' 'career' 'practice' 'work';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    row-gap: 36px;
+  }
+  .bio h1 {
+    max-width: 15ch;
+    font-size: clamp(2.2rem, 11cqw, 3.55rem);
+  }
+  .role {
+    font-size: clamp(1.08rem, 5.1cqw, 1.4rem);
+  }
+  .profile h2 {
+    font-size: 1.45rem;
+  }
+  .where {
+    margin: 14px 0 18px;
+  }
+}
+@media (max-width: 365px) {
+  .bio .actions {
+    column-gap: 12px;
+  }
+  .bio .social {
+    font-size: 0.85rem;
+  }
+}

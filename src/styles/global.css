@@ -131,18 +131,14 @@ main {
 .tile h3,
 .button,
 .actions,
-.back,
-.where,
-.cv-toolbar,
-.resume-links {
+.back {
   display: flex;
   align-items: center;
 }
 .masthead,
 .footer,
 .section-header,
-.tile h3,
-.cv-toolbar {
+.tile h3 {
   justify-content: space-between;
 }
 .masthead {
@@ -197,7 +193,7 @@ main {
   font-weight: 700;
   white-space: nowrap;
 }
-.masthead nav .cv-link:is(:hover, [aria-current]) {
+.masthead nav .cv-link:hover {
   color: var(--on-accent);
   background: var(--accent);
 }
@@ -210,22 +206,23 @@ main {
   padding: 17px 0 24px;
 }
 .footer a,
-.back,
-.where {
+.back {
   gap: 8px;
   min-height: 44px;
 }
 .footer a:hover,
-.back:hover,
-.resume a:hover {
+.back:hover {
   color: var(--accent);
   text-decoration: underline;
 }
 .footer a:hover svg:last-child,
-.cv-link:hover svg,
 .tile:hover h3 svg,
 .worklist a:hover > svg {
   transform: translate(2px, -2px);
+}
+.cv-link:hover svg,
+.bio .primary:hover svg {
+  transform: translateY(2px);
 }
 .eyebrow {
   color: var(--accent);
@@ -449,71 +446,6 @@ main {
   font-size: clamp(1.2rem, 2.45cqw, 1.7rem);
   letter-spacing: -0.045em;
 }
-.profile {
-  display: grid;
-  grid-template-columns: 41% 1fr;
-  gap: 9cqw;
-  padding-top: 2cqw;
-}
-.profile h1 {
-  font-size: clamp(2.43rem, 6cqw, 4.4rem);
-}
-.role {
-  font-size: clamp(1.15rem, 2.3cqw, 1.62rem);
-  color: var(--ink);
-  letter-spacing: -0.04em;
-  margin: 14px 0;
-}
-.where {
-  margin: 16px 0;
-}
-.skill {
-  padding: 20px 0;
-  border-top: 1px solid var(--rule);
-}
-.skill h3 {
-  margin-bottom: 12px;
-  font-size: 1.06rem;
-}
-.profile h2 {
-  margin-bottom: 22px;
-}
-.resume {
-  max-width: 800px;
-  margin: 3cqw auto;
-}
-.cv-toolbar {
-  margin-top: 10px;
-}
-.resume h2 {
-  margin: 1.35em 0 0.7em;
-  padding-top: 0.85em;
-  border-top: 1px solid var(--rule);
-}
-.resume-links {
-  gap: 6px 26px;
-  color: var(--accent);
-  flex-wrap: wrap;
-  margin-bottom: 1.45em;
-}
-.resume-stack {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 21px 32px;
-}
-.resume h3 {
-  font-size: 1.075rem;
-  margin: 0 0 0.32em;
-}
-.resume-project {
-  margin-bottom: 1.08em;
-  break-inside: avoid;
-}
-.resume-project a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 .not-found {
   padding: 10cqw 0;
 }
@@ -597,10 +529,6 @@ main {
     padding: 4px 6px;
     font-size: clamp(0.72rem, 2.9cqw, 0.84rem);
   }
-  .profile {
-    grid-template-columns: 1fr;
-    gap: 34px;
-  }
   .back {
     margin: 10px 0;
   }
@@ -629,13 +557,6 @@ main {
   .footer {
     margin-top: 28px;
     font-size: 0.82rem;
-  }
-  .resume-stack {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .resume {
-    margin-top: 22px;
   }
 }
 @media (max-width: 565px) {
@@ -709,46 +630,7 @@ main {
   }
   .masthead,
   .footer,
-  .cv-toolbar,
-  .skip,
-  .resume svg {
+  .skip {
     display: none;
-  }
-  .resume {
-    margin: 0;
-    max-width: none;
-  }
-  .resume h1 {
-    font-size: 26pt;
-  }
-  .resume .role {
-    margin: 0.3em 0;
-    font-size: 14pt;
-  }
-  .resume-links {
-    margin: 0 0 0.8em;
-  }
-  .resume-stack {
-    grid-template-columns: 1fr 1fr;
-    gap: 10pt;
-  }
-  .resume h2 {
-    font-size: 15pt;
-    margin: 1.05em 0;
-    padding-top: 0.85em;
-  }
-  .resume h3 {
-    font-size: 11.6pt;
-    margin: 0 0 0.26em;
-  }
-  .resume-project {
-    margin-bottom: 1.04em;
-  }
-  .resume p {
-    line-height: 1.46;
-  }
-  .resume-links a,
-  .resume-project a {
-    color: #1541c7;
   }
 }

@@ -1,51 +1,117 @@
 ---
 import Page from '../layouts/Page.astro';
-import { author, focusAreas } from '../data/site';
-import { ArrowLeft, ArrowUpRight, MapPin } from '@lucide/astro';
+import CvLink from '../components/CvLink.astro';
+import Cover from '../components/Cover.astro';
+import { author, mercadoLibre, previousRoles, profileHighlights } from '../data/site';
+import { projects, projectUrl } from '../data/projects';
+import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Radio, Tv } from '@lucide/astro';
+import '../styles/profile.css';
+
+const portfolio = profileHighlights.flatMap(({ slug, tools }) => {
+  const project = projects.find((p) => p.slug === slug);
+  return project ? [{ project, tools }] : [];
+});
 ---
 
 <Page
   title="Perfil"
   section="profile"
-  description="Soy Luis Daniel Martínez, desarrollador de software de Cartagena. Trabajo con Android, aplicaciones web y visualización 3D."
+  description="Luis Daniel Martínez Barrios, desarrollador Android en Mercado Libre. Más de seis años de experiencia en aplicaciones móviles. Kotlin, Android TV y chat en vivo."
 >
   <a class="back" href="/">
     <ArrowLeft size={17} aria-hidden="true" /> Inicio
   </a>
   <div class="profile">
-    <section>
+    <section class="bio">
       <p class="eyebrow">Perfil</p>
-      <h1>{author.name}</h1>
-      <p class="role">{author.role}</p>
-      <p>
-        Desarrollo aplicaciones para Android y la web. Me gusta que una interfaz permita explorar algo
-        concreto, desde la ubicación de una caja en una bodega hasta los sistemas de una casa en 3D.
+      <h1>
+        {author.fullName}
+        <span>.</span>
+      </h1>
+      <p class="role">{author.specialty}</p>
+      <p class="intro-text">
+        Llevo más de seis años creando aplicaciones nativas en Kotlin y Java. En Mercado Libre trabajé
+        en Mercado Play para televisores y hoy desarrollo el chat y las transmisiones en vivo de Clips.
       </p>
       <p class="where">
         <MapPin size={17} aria-hidden="true" />
-        {author.location}
+        {author.location} · Trabajo remoto
       </p>
       <div class="actions">
-        <a class="button primary" href="/cv/">
-          Ver CV
+        <CvLink />
+        <a class="social" href={author.linkedin} rel="me">
+          LinkedIn <ArrowUpRight size={16} aria-hidden="true" />
         </a>
-        <a class="button" href={author.github}>
+        <a class="social" href={author.github} rel="me">
           GitHub <ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>
     </section>
-    <section>
-      <h2>Áreas de trabajo</h2>
-      {focusAreas.map(({ name, tools }) => (
-        <div class="skill">
-          <h3>{name}</h3>
-          <div class="chips">
-            {tools.map((t) => (
-              <span>{t}</span>
-            ))}
+    <section class="career" aria-labelledby="experiencia">
+      <h2 id="experiencia">Experiencia</h2>
+      <section class="employer">
+        <h3>Mercado Libre</h3>
+        <p class="job-title">Software Engineer Android (SSr)</p>
+        {mercadoLibre.map(({ product, platform, period, description, tools }) => {
+          const Icon = platform === 'Android TV' ? Tv : Radio;
+          return (
+            <section class="work-product">
+              <div class="job-heading">
+                <h4>
+                  <Icon size={18} aria-hidden="true" />
+                  {product} · {platform}
+                </h4>
+                <span>{period}</span>
+              </div>
+              <p>{description}</p>
+              <div class="chips">
+                {tools.map((tool) => (
+                  <span>{tool}</span>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </section>
+      {previousRoles.map(({ company, period, description }) => (
+        <section class="employer">
+          <div class="job-heading">
+            <h3>{company}</h3>
+            <span>{period}</span>
           </div>
-        </div>
+          <p>{description}</p>
+        </section>
       ))}
+    </section>
+    <section class="practice" aria-labelledby="metodo">
+      <h2 id="metodo">Cómo trabajo</h2>
+      <p>
+        Organizo el código por capas y gestiono el estado de la interfaz con Flow y StateFlow. Uso
+        Claude para implementar y revisar cambios, y los valido con pruebas de interfaz y de
+        concurrencia.
+      </p>
+      <div class="chips">
+        {['MVVM', 'MVI', 'JUnit', 'MockK', 'Robolectric', 'Compose UI Test'].map((tool) => (
+          <span>{tool}</span>
+        ))}
+      </div>
+    </section>
+    <section class="portfolio-links" aria-labelledby="en-el-portafolio">
+      <h2 id="en-el-portafolio">En el portafolio</h2>
+      <ul>
+        {portfolio.map(({ project, tools }) => (
+          <li>
+            <a href={projectUrl(project)}>
+              <Cover project={project} small />
+              <span>
+                <strong>{project.name}</strong>
+                <span class="project-tools">{tools.join(' · ')}</span>
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   </div>
 </Page>

@@ -1,6 +1,6 @@
 # Estudio azul · Luis Daniel Martínez
 
-[Portafolio público](https://luisdev2576.web.app/) · [Proyectos](https://luisdev2576.web.app/proyectos/) · [Currículum breve](https://luisdev2576.web.app/cv/)
+[Portafolio público](https://luisdev2576.web.app/) · [Proyectos](https://luisdev2576.web.app/proyectos/) · [Perfil](https://luisdev2576.web.app/perfil/) · [Descargar CV](https://luisdev2576.web.app/assets/CV_Luis_Martinez.pdf)
 
 ![Estudio azul, portafolio de Luis Daniel Martínez](public/assets/estudio-azul.jpg)
 
@@ -48,11 +48,17 @@ npm run dev
 
 El perfil se mantiene en [site.ts](src/data/site.ts). Los textos, las tecnologías, los enlaces y el orden de cada galería están en [projects.ts](src/data/projects.ts). Cada carpeta de [public/media](public/media) contiene las imágenes WebP y el video MP4 de su ficha.
 
-Para ocultar temporalmente un proyecto, añade `hidden: true` a su ficha. Para volver a publicarlo, quita esa propiedad. En ambos casos, regenera el CV con `npm run assets` antes de desplegar. La compilación conserva los archivos originales en el repositorio y excluye de la web las fichas y los recursos ocultos.
+Para ocultar temporalmente un proyecto, añade `hidden: true` a su ficha. Para volver a publicarlo, quita esa propiedad. La compilación conserva los archivos originales en el repositorio y excluye de la web las fichas, los enlaces del perfil y los recursos ocultos.
 
 Al sustituir una película, actualiza sus dos avances, fotogramas y subtítulos junto con la duración y la descripción. Usa los ocho primeros caracteres del SHA-256 del MP4 completo en `featuredVideo.version` para que el navegador cargue juntos los archivos de la nueva versión.
 
-Después de editar el perfil, la animación o los proyectos, ejecuta `npm run assets` para actualizar el PDF, el primer fotograma de Torsión y las imágenes para compartir. Revisa los archivos generados y vuelve a compilar. La maqueta de Casa soñada se carga bajo demanda, con una vista estática de respaldo.
+Después de editar la portada, la animación o los proyectos, ejecuta `npm run assets` para actualizar el primer fotograma de Torsión y las imágenes para compartir. Revisa los archivos generados y vuelve a compilar. La maqueta de Casa soñada se carga bajo demanda, con una vista estática de respaldo.
+
+## Currículum
+
+«Ver CV» descarga el PDF original desde el encabezado o el perfil. Firebase Hosting también redirige los enlaces anteriores al mismo archivo. El PDF es público en Hosting y se excluye del historial de Git.
+
+Si falta `public/assets/CV_Luis_Martinez.pdf`, al iniciar el desarrollo o compilar se recupera la versión publicada y se comprueba su SHA-256 antes de guardarla. Para actualizar el CV, sustituye la copia local, ejecuta `shasum -a 256 public/assets/CV_Luis_Martinez.pdf` y actualiza la huella de [cv.ts](src/data/cv.ts). Publica desde esa misma copia del proyecto. El comando `npm run assets` conserva el PDF original.
 
 ## Publicación
 

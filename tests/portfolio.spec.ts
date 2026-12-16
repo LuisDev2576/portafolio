@@ -1,9 +1,12 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { cv } from '../src/data/cv';
+import { author, mercadoLibre, previousRoles } from '../src/data/site';
 import { featured, hiddenProjects, projects, projectUrl, type Project } from '../src/data/projects';
 
-const routes = ['/', '/perfil/', '/cv/', '/proyectos/', ...projects.map(projectUrl)];
+const routes = ['/', '/perfil/', '/proyectos/', ...projects.map(projectUrl)];
 const domain = 'https://luisdev2576.web.app';
 
 const faults = new WeakMap<Page, string[]>();
@@ -29,7 +32,19 @@ async function checkImage(page: Page, selector: string) {
     .toBe(true);
 }
 
-test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable', async ({ page }) => {
+async function checkDownload(page: Page, link: Locator) {
+  const originalUrl = page.url();
+  await expect(link).toHaveAttribute('href', cv.path);
+  await expect(link).toHaveAttribute('download', cv.filename);
+  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  expect(await download.failure()).toBeNull();
+  expect(download.suggestedFilename()).toBe(cv.filename);
+  const bytes = readFileSync(await download.path());
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(cv.sha256);
+  expect(page.url()).toBe(originalUrl);
+}
+
+test('la portada lleva a todos los proyectos y al perfil', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.tile')).toHaveCount(projects.length);
   await expect(page.locator('.more .tile a')).toHaveCount(projects.length - featured.length);
@@ -47,13 +62,43 @@ test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable',
     await expect(page.locator('.project-picker [aria-current]')).toHaveAttribute('href', projectUrl(p));
   }
   await page.getByRole('link', { name: 'Perfil' }).click();
-  await page.locator('.profile').getByRole('link', { name: 'Ver CV', exact: true }).click();
-  await expect(page.locator('.resume-project p')).toHaveText(projects.map((p) => p.summary));
-  const downloaded = page.waitForEvent('download');
-  await page.locator('[download]').click();
-  const pdf = await downloaded;
-  expect(await pdf.failure()).toBe(null);
-  expect(pdf.suggestedFilename()).toBe('luis-daniel-martinez.pdf');
+  await expect(page.locator('.profile h1')).toContainText(author.fullName);
+});
+
+test('Ver CV descarga el PDF original sin salir de la página', async ({ page }) => {
+  await page.goto('/');
+  await checkDownload(page, page.locator('.masthead .cv-link'));
+  await page.getByRole('link', { name: 'Perfil' }).click();
+  await checkDownload(page, page.locator('.profile').getByRole('link', { name: /Ver CV/ }));
+});
+
+test('el perfil relaciona la experiencia, las tecnologías y las fichas visibles', async ({ page }) => {
+  await page.goto('/perfil/');
+  const profile = page.locator('.profile');
+  await expect(profile.locator('.role')).toHaveText(author.specialty);
+  await expect(profile.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
+    'href',
+    author.linkedin,
+  );
+  await expect(profile.locator('.employer h3')).toHaveText([
+    'Mercado Libre',
+    ...previousRoles.map((role) => role.company),
+  ]);
+  for (const [i, work] of mercadoLibre.entries()) {
+    const entry = profile.locator('.work-product').nth(i);
+    await expect(entry.locator('h4')).toHaveText(work.product + ' · ' + work.platform);
+    await expect(entry.locator('.chips span')).toHaveText(work.tools);
+  }
+  const links = profile.locator('.portfolio-links a');
+  await expect(links).toHaveCount(projects.length);
+  for (const project of projects) {
+    const link = profile.locator('.portfolio-links a[href="' + projectUrl(project) + '"]');
+    await expect(link.locator('strong')).toHaveText(project.name);
+    const tools = (await link.locator('.project-tools').innerText()).split(' · ');
+    expect(project.tech).toEqual(expect.arrayContaining(tools));
+  }
+  await links.first().click();
+  await expect(page.locator('.case')).toBeVisible();
 });
 
 for (const project of hiddenProjects) {
@@ -71,7 +116,7 @@ for (const project of hiddenProjects) {
         const html = await (await request.get(url)).text();
         expect(html.toLowerCase(), url).not.toContain(project.slug);
       }
-      const pdf = await (await request.get('/assets/luis-daniel-martinez.pdf')).body();
+      const pdf = await (await request.get(cv.path)).body();
       expect(pdf.includes(Buffer.from(path))).toBe(false);
     },
   );
@@ -440,6 +485,8 @@ test('rutas públicas, metadatos, enlaces y página 404', async ({ page, request
       expect(headers['x-content-type-options']).toBe('nosniff');
     }
     await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.masthead .cv-link')).toHaveAttribute('href', cv.path);
+    await expect(page.locator('.masthead .cv-link')).toHaveAttribute('download', cv.filename);
     await checkImage(page, '.identity .portrait img');
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', domain + path);
     const social = await page.locator('meta[property="og:image"]').getAttribute('content');
@@ -522,6 +569,7 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
   try {
     await page.goto('/');
     await checkImage(page, '.identity img');
+    await checkDownload(page, page.locator('.masthead .cv-link'));
     await checkImage(page, '.sculpture img');
     await expect(page.locator('.sculpture button')).toBeHidden();
     for (const film of films) {

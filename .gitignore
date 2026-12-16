@@ -21,3 +21,4 @@ firebase-debug.*
 .vscode/
 .idea/
 .review/
+/public/assets/CV_Luis_Martinez.pdf

@@ -17,24 +17,6 @@ try {
     reducedMotion: 'reduce',
   });
 
-  await page.goto(base + '/cv/');
-  await page.emulateMedia({ media: 'print' });
-  await page.evaluate(async (origin) => {
-    for (const link of document.links) {
-      if (link.origin === location.origin) link.href = new URL(link.pathname, origin).href;
-    }
-    await document.fonts.ready;
-  }, config.site);
-  await page.pdf({
-    path: 'public/assets/luis-daniel-martinez.pdf',
-    format: 'A4',
-    preferCSSPageSize: true,
-    printBackground: true,
-    displayHeaderFooter: false,
-    tagged: true,
-  });
-
-  await page.emulateMedia({ media: 'screen' });
   // El respaldo sin JavaScript coincide con el primer fotograma de la animación.
   await page.goto(base);
   await page.addStyleTag({ content: '.sculpture { width:586px !important }' });
