@@ -19,7 +19,7 @@ export type Project = {
   action: string;
   duration: string;
   transcript: string;
-  featuredVideo?: { title: string; version: string };
+  featuredVideo?: { title: string; version: string; detailPoster?: string };
   slides: Slide[];
   demoNote: string;
   demoDetail?: string;
@@ -183,37 +183,44 @@ const catalog: Project[] = [
     featuredVideo: {
       title: '¿Dónde está el acta 17?',
       version: 'b011bf1b',
+      detailPoster: 'busqueda-panoramica.webp',
     },
     transcript:
       'Al buscar el acta 17 del Comité de Archivo, iDOC Web localiza la caja AC-042 en el Archivo Metropolitano y la resalta en verde en el estante. El recorrido también muestra el contrato de custodia, la capacidad de la bodega, la devolución de un escáner y los permisos por sede.',
-    demoNote:
-      'El video y la demo usan datos ficticios. La demo permite elegir entre tres cajas de ejemplo.',
+    demoNote: 'Las capturas son de iDOC Web. El video, la galería y la demo usan datos ficticios.',
     slides: [
       {
-        image: 'buscador',
-        label: 'Buscador',
-        alt: 'Ejemplo del buscador con la caja B-03 resaltada.',
+        image: 'busqueda-documental',
+        label: 'Búsqueda',
+        alt: 'Búsqueda de «acta» en iDOC Web. El acta 17 aparece en la caja AC-042 del Archivo Metropolitano, junto al botón Localizar caja.',
       },
       {
-        image: 'estante-c',
-        label: 'Bodega 3D',
-        alt: 'Estantería tridimensional de demostración con la caja C-05 destacada.',
+        image: 'bodegas',
+        label: 'Bodegas',
+        alt: 'Directorio de bodegas con los planos, la ocupación y las lecturas de temperatura, humedad e iluminación del Archivo Metropolitano.',
         detail:
-          'También puedes buscar una caja por código o posición. Para dibujar la bodega en 3D reutilicé la geometría de los estantes y las cajas que se repiten.',
+          'Cada bodega muestra su plano, las posiciones libres y la ocupación. Si tiene sensores, también puedes consultar la temperatura, la humedad y la iluminación.',
       },
       {
-        image: 'portada',
-        label: 'Caja',
-        alt: 'Ilustración de una caja azul con carpetas de colores y etiqueta de archivo.',
+        image: 'contratos',
+        label: 'Contratos',
+        alt: 'Contratos de custodia con sus fechas, cajas asociadas y estado. El contrato CT-2026-18 de Fundación Horizonte está vigente.',
         detail:
-          'La ficha registra los cambios de ubicación de cada caja. También permite consultar el historial de sus asignaciones a clientes y contratos.',
+          'Vinculé cada caja con su cliente y contrato de custodia. Desde el contrato puedes consultar las cajas asignadas y, desde la ficha de una caja, revisar su historial.',
       },
       {
-        image: 'archivo',
-        label: 'Archivo',
-        alt: 'Vista de detalle del archivador de iDOC.',
+        image: 'inventario',
+        label: 'Inventario',
+        alt: 'Inventario de cinco artículos de archivo con cantidades disponibles, en préstamo y en traslado. El escáner está prestado.',
         detail:
-          'En la aplicación móvil usé Kotlin Multiplatform. El visor de Android interpreta el código de ubicación para situar cada caja en el plano de la bodega.',
+          'El catálogo separa las unidades disponibles, prestadas y en traslado. Puedes filtrar por bodega y revisar qué artículos tienen pocas existencias.',
+      },
+      {
+        image: 'avisos',
+        label: 'Avisos',
+        alt: 'Bandeja de notificaciones con una devolución pendiente, dos avisos de existencias bajas y un préstamo vencido.',
+        detail:
+          'Cada aviso lleva a la operación que lo originó. Por ejemplo, al recibir una solicitud de devolución puedes abrir el préstamo del escáner y confirmar la entrega.',
       },
     ],
     links: [
@@ -223,7 +230,7 @@ const catalog: Project[] = [
       },
     ],
     demoDetail:
-      'Elige una caja y observa el estante y el nivel resaltados. En iDOC, cada resultado del buscador enlaza con su ubicación en la bodega.',
+      'Elige una de las tres cajas para consultar su ubicación, cliente y contrato. La AC-042 contiene el acta 17 del video.',
   },
   {
     name: 'Funny Cat',
@@ -409,7 +416,8 @@ export const media = (p: Project, image: string, small = false) =>
 export const cover = (p: Project, small = false) => {
   if (p.slug === 'funnycat') return media(p, 'inicio', small);
   if (p.slug === 'dia-a-dia') return media(p, 'telefonos', small);
-  if (p.slug === 'idoc' || p.slug === 'casa-sonada') {
+  if (p.slug === 'idoc') return media(p, p.slides[0].image, small);
+  if (p.slug === 'casa-sonada') {
     return media(p, small ? 'miniatura' : 'fotograma-sm');
   }
   return media(p, 'portada', small);

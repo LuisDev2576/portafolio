@@ -10,7 +10,7 @@ const { project, compact = false } = Astro.props;
 const feature = project.featuredVideo!;
 // Una nueva película renueva también el avance, su portada y los subtítulos en caché.
 const asset = (file: string) => '/media/' + project.slug + '/' + file + '?v=' + feature.version;
-const poster = asset(compact ? 'fotograma-sm.webp' : 'fotograma.webp');
+const poster = asset(compact ? 'fotograma-sm.webp' : (feature.detailPoster ?? 'fotograma.webp'));
 const original = asset('recorrido.mp4');
 ---
 

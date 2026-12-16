@@ -103,6 +103,11 @@ async function tryDemo(page: Page, p: Project) {
     case 'aurea-studio':
     case 'idoc': {
       const options = page.locator('[data-source]');
+      if (p.slug === 'idoc') {
+        await expect(options).toHaveText(['NORTE-001', 'AC-042', 'SUR-003']);
+        await expect(page.locator('[data-location]')).toHaveText('Acta 17 del Comité de Archivo');
+        await expect(page.locator('[data-demo-image]')).toHaveAttribute('alt', /AC-042.*CT-2026-18/);
+      }
       for (const option of await options.all()) {
         await option.click();
         await expect(option).toHaveAttribute('aria-pressed', 'true');
@@ -111,8 +116,16 @@ async function tryDemo(page: Page, p: Project) {
           (await option.getAttribute('data-source'))!,
         );
         await checkImage(page, '[data-demo-image]');
+        if (p.slug === 'idoc') {
+          await expect(page.locator('[data-location]')).toHaveText(
+            (await option.getAttribute('data-location-label'))!,
+          );
+          await expect(page.locator('[data-demo-image]')).toHaveAttribute(
+            'alt',
+            (await option.getAttribute('data-label'))!,
+          );
+        }
       }
-      if (p.slug === 'idoc') await expect(page.locator('[data-location]')).toContainText('Estante C');
       break;
     }
     case 'licitaradar': {
@@ -180,6 +193,13 @@ async function tryDemo(page: Page, p: Project) {
   }
   await page.locator('.expand').click();
   await expect(page.locator('dialog [data-demo]')).toBeVisible();
+  if (p.slug === 'idoc') {
+    await expect(page.locator('dialog [data-location]')).toHaveText('Acta 03 de cierre de proyecto');
+    await expect(page.locator('dialog [data-demo-image]')).toHaveAttribute(
+      'alt',
+      /SUR-003.*CT-2026-15/,
+    );
+  }
   if (p.slug === 'funnycat')
     await expect(page.locator('dialog [data-model-image]')).toHaveAttribute(
       'alt',
@@ -520,7 +540,7 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
       await expect(page.locator('[data-toggle-clip]')).toBeHidden();
       await expect(page.locator('[data-clip]')).toHaveAttribute(
         'poster',
-        folder + 'fotograma.webp' + revision,
+        folder + (film.slug === 'idoc' ? 'busqueda-panoramica.webp' : 'fotograma.webp') + revision,
       );
       await expect(page.locator('[data-clip]')).toHaveAttribute(
         'data-clip',

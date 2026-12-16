@@ -427,6 +427,27 @@
 [data-project='aurea-studio'] .screen img {
   height: auto;
 }
+[data-project='idoc'] .normal-view .photo,
+.file-stage {
+  background: linear-gradient(145deg, #dde8fa, #a9c2e5);
+}
+[data-project='idoc'] .normal-view .screen,
+.file-stage img {
+  position: relative;
+  width: 91%;
+  height: auto;
+  border-radius: 1.6cqw;
+  overflow: hidden;
+  box-shadow: 0 2cqw 4cqw -1cqw #142e5640;
+}
+[data-project='idoc'] .normal-view .screen img {
+  height: auto;
+}
+[data-project='idoc'] .normal-view .expand span {
+  position: relative;
+  left: 15px;
+  bottom: 15px;
+}
 .expand {
   position: absolute;
   display: flex;
@@ -580,8 +601,7 @@
 .model-stage {
   background: radial-gradient(ellipse at 50% 42%, #fffdf9, #e0d1be);
 }
-.model-stage img,
-.file-stage img {
+.model-stage img {
   object-fit: contain;
 }
 .model-stage canvas {
@@ -622,8 +642,17 @@
 .finish-stage {
   background: #24201e;
 }
-.file-stage {
-  background: linear-gradient(155deg, #a9bbd8, #d8e3f1);
+.file-document {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: clamp(0.85rem, 1.5cqw, 1rem);
+  font-weight: 600;
+}
+.file-document svg {
+  color: var(--accent);
 }
 .tracker,
 .opportunities {
@@ -892,6 +921,9 @@ body:has(dialog[open]) {
   width: max(155%, 940px);
   max-width: none;
   height: auto;
+}
+[data-project='idoc'] .zoom-view .screen.magnified img {
+  width: max(155%, 1280px);
 }
 .zoom-view .filmstrip {
   max-width: min(68dvh, 580px);
