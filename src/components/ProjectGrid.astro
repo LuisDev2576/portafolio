@@ -1,0 +1,31 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import Cover from './Cover.astro';
+import FilmPreview from './FilmPreview.astro';
+import { projectUrl, type Project } from '../data/projects';
+
+interface Props {
+  list: Project[];
+}
+const { list } = Astro.props;
+---
+
+<div class="project-grid">
+  {list.map((project) => (
+    <article class="tile">
+      {project.featuredVideo ? <FilmPreview project={project} compact /> : <Cover project={project} />}
+      <a class="tile-body" href={projectUrl(project)}>
+        <h3>
+          {project.name}
+          <ArrowUpRight size={21} aria-hidden="true" />
+        </h3>
+        <p>{project.area}</p>
+        <div class="chips">
+          {project.tech.slice(0, 2).map((tech) => (
+            <span>{tech}</span>
+          ))}
+        </div>
+      </a>
+    </article>
+  ))}
+</div>

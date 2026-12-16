@@ -1,11 +1,9 @@
 ---
-import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import { ArrowRight } from '@lucide/astro';
 import Page from '../layouts/Page.astro';
-import Cover from '../components/Cover.astro';
-import FilmPreview from '../components/FilmPreview.astro';
 import Torsion from '../components/Torsion.astro';
-import WorkList from '../components/WorkList.astro';
-import { featured, projects, projectUrl } from '../data/projects';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { featured, projects } from '../data/projects';
 const others = projects.filter((p) => !featured.includes(p));
 ---
 
@@ -34,33 +32,11 @@ const others = projects.filter((p) => !featured.includes(p));
         Ver todos <ArrowRight size={18} aria-hidden="true" />
       </a>
     </div>
-    <div class="project-grid">
-      {featured.map((project) => (
-        <article class="tile">
-          {project.featuredVideo ? (
-            <FilmPreview project={project} compact />
-          ) : (
-            <Cover project={project} />
-          )}
-          <a class="tile-body" href={projectUrl(project)}>
-            <h3>
-              {project.name}
-              <ArrowUpRight size={21} aria-hidden="true" />
-            </h3>
-            <p>{project.area}</p>
-            <div class="chips">
-              {project.tech.slice(0, 2).map((tech) => (
-                <span>{tech}</span>
-              ))}
-            </div>
-          </a>
-        </article>
-      ))}
-    </div>
+    <ProjectGrid list={featured} />
     {others.length > 0 && (
       <section class="more" aria-labelledby="otros">
         <h2 id="otros">Más proyectos</h2>
-        <WorkList list={others} />
+        <ProjectGrid list={others} />
       </section>
     )}
   </section>

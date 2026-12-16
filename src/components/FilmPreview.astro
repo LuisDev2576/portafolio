@@ -1,6 +1,6 @@
 ---
 import { Pause, Play, RotateCw, X } from '@lucide/astro';
-import { media, type Project } from '../data/projects';
+import type { Project } from '../data/projects';
 
 interface Props {
   project: Project;
@@ -8,8 +8,10 @@ interface Props {
 }
 const { project, compact = false } = Astro.props;
 const feature = project.featuredVideo!;
-const folder = '/media/' + project.slug + '/';
-const poster = media(project, 'fotograma', compact);
+// Una nueva película renueva también el avance, su portada y los subtítulos en caché.
+const asset = (file: string) => '/media/' + project.slug + '/' + file + '?v=' + feature.version;
+const poster = asset(compact ? 'fotograma-sm.webp' : 'fotograma.webp');
+const original = asset('recorrido.mp4');
 ---
 
 <div class:list={['film', compact ? 'cover' : 'feature']} data-film-preview={project.slug}>
@@ -25,14 +27,14 @@ const poster = media(project, 'fotograma', compact);
       aria-hidden="true"
       disablepictureinpicture
       poster={poster}
-      data-clip={folder + (compact ? 'avance-sm.mp4' : 'avance.mp4')}
+      data-clip={asset(compact ? 'avance-sm.mp4' : 'avance.mp4')}
     ></video>
     {compact ? (
       <span class="duration" aria-hidden="true">
         <Play size={12} fill="currentColor" /> {project.duration}
       </span>
     ) : (
-      <a href={feature.src} class="watch" data-play>
+      <a href={original} class="watch" data-play>
         <span class="play-icon">
           <Play size={24} fill="currentColor" aria-hidden="true" />
         </span>
@@ -44,7 +46,6 @@ const poster = media(project, 'fotograma', compact);
               ·
             </span>{' '}
             {project.duration}
-            {feature.silent && <span class="silence"> · Sin audio</span>}
           </span>
         </span>
       </a>
@@ -72,8 +73,8 @@ const poster = media(project, 'fotograma', compact);
         aria-label={project.name + ' · ' + feature.title}
         aria-describedby="film-description"
       >
-        <track kind="captions" srclang="es" label="Español" src={folder + 'sonido.vtt'} />
-        <a href={feature.src}>Abrir el video</a>
+        <track kind="captions" srclang="es" label="Español" src={asset('sonido.vtt')} />
+        <a href={original}>Abrir el video</a>
       </video>
       <button class="control" type="button" data-close-film aria-label="Cerrar video">
         <X size={21} aria-hidden="true" />
@@ -202,9 +203,6 @@ const poster = media(project, 'fotograma', compact);
   .divider {
     margin-inline: 0.2em;
   }
-  .silence {
-    white-space: nowrap;
-  }
   .cover {
     isolation: auto;
   }
@@ -235,6 +233,10 @@ const poster = media(project, 'fotograma', compact);
     }
   }
   @media (max-width: 760px) {
+    .cover[data-film-preview='funnycat'] .clip {
+      object-fit: contain;
+      background: #f18364;
+    }
     .duration {
       font-size: 0.69rem;
       padding: 2px 7px;
@@ -278,6 +280,24 @@ const poster = media(project, 'fotograma', compact);
     }
     .feature .control {
       bottom: 14px;
+    }
+  }
+  @media (max-width: 540px) {
+    /* Deja libre el centro donde el teléfono salta la cuerda. */
+    .feature[data-film-preview='dia-a-dia'] .watch {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      gap: 8px;
+      background: linear-gradient(40deg, #070c19ed, #070c1994 27%, transparent 55%);
+    }
+    .feature[data-film-preview='dia-a-dia'] .caption {
+      padding: 0;
+      height: auto;
+      min-height: auto;
+    }
+    .feature[data-film-preview='dia-a-dia'] .caption strong {
+      font-size: clamp(0.8rem, 3.95cqw, 1rem);
     }
   }
 </style>

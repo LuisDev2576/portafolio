@@ -18,7 +18,7 @@ export type Project = {
   action: string;
   duration: string;
   transcript: string;
-  featuredVideo?: { title: string; src: string; silent?: boolean };
+  featuredVideo?: { title: string; version: string };
   slides: Slide[];
   demoNote: string;
   demoDetail?: string;
@@ -41,7 +41,7 @@ export const projects: Project[] = [
     duration: '1:20',
     featuredVideo: {
       title: 'Del plano a la web',
-      src: '/media/casa-sonada/recorrido.mp4?v=74537e67',
+      version: '74537e67',
     },
     transcript:
       'La cubierta se eleva sobre la maqueta de Dream House. En la web elijo la sala, cambio la iluminación de día a noche y amplío el plano. En la maqueta sigo el recorrido del agua hasta la cocina y el de la electricidad hasta la sala. Al anochecer, la casa se ilumina con la energía que captaron 47 paneles solares y almacenaron 12 baterías.',
@@ -105,7 +105,7 @@ export const projects: Project[] = [
     duration: '0:55',
     featuredVideo: {
       title: 'De la inspiración a la foto',
-      src: '/media/aurea-studio/recorrido.mp4?v=fc77b52e',
+      version: 'fc77b52e',
     },
     transcript:
       'En el editor de Áurea, la pulsera Carmín pasa de roja a azul. Se cambia la inicial del dije, se añaden dos balines y se gira la pieza en 3D. En el estudio se coloca sobre travertino y lino, se ajusta la iluminación y se genera una foto de producto. El video tiene música y efectos de sonido, sin narración.',
@@ -163,7 +163,7 @@ export const projects: Project[] = [
     duration: '1:23',
     featuredVideo: {
       title: '¿Dónde está el acta 17?',
-      src: '/media/idoc/recorrido.mp4?v=b011bf1b',
+      version: 'b011bf1b',
     },
     transcript:
       'Al buscar el acta 17 del Comité de Archivo, iDOC Web localiza la caja AC-042 en el Archivo Metropolitano y la resalta en verde en el estante. El recorrido también muestra el contrato de custodia, la capacidad de la bodega, la devolución de un escáner y los permisos por sede.',
@@ -196,14 +196,13 @@ export const projects: Project[] = [
       'Generé las páginas con Python a partir de un catálogo en JSON. Cada producto tiene su propia URL. JavaScript sincroniza la foto, la tela elegida y el mensaje de WhatsApp.',
     tech: ['JavaScript', 'Python', 'HTML', 'CSS', 'Firebase'],
     action: 'Probar telas',
-    duration: '0:18',
+    duration: '0:24',
     featuredVideo: {
-      title: 'Un diseño, diez telas',
-      src: '/media/funnycat/recorrido.mp4?v=c4047e8c',
-      silent: true,
+      title: 'Sigue el punto',
+      version: '000992f1',
     },
     transcript:
-      'Desde la portada de Funny Cat se abre el catálogo y se filtran los gimnasios. En la ficha de Atenea, el selector cambia la tela a menta, borgoña, azul rey y arequipe. La vista ampliada muestra la hamaca y los postes del modelo elegido.',
+      'El punto de funnycat.co se convierte en la cara de un gato y sigue al cursor por la tienda. En el catálogo se filtran los gimnasios y se abre Apolo. Su tela cambia a borgoña, menta y azul rey. Tras visitar «Nosotros», el gato vuelve a su sitio en la dirección web.',
     demoNote: 'Prueba tres modelos del catálogo. El mensaje es una vista previa y no se envía.',
     demoDetail:
       'Preparé 200 imágenes WebP para 20 modelos. Cada tela tiene su propia imagen transparente. Al cambiar de color, el mueble conserva el tamaño y la posición.',
@@ -300,16 +299,15 @@ export const projects: Project[] = [
       'Construí la interfaz con Kotlin y Jetpack Compose. Firebase Authentication gestiona el acceso con Google y Firestore sincroniza los registros. El historial se carga por períodos al navegar por el calendario.',
     tech: ['Kotlin', 'Jetpack Compose', 'Android', 'Firebase', 'Firestore'],
     action: 'Marcar hábitos',
-    duration: '0:17',
+    duration: '1:44',
     featuredVideo: {
-      title: 'Mi semana en Día a día',
-      src: '/media/dia-a-dia/recorrido.mp4?v=8ef53c6e',
-      silent: true,
+      title: 'Un salto cada día',
+      version: '133ed486',
     },
     transcript:
-      'Al marcar Caminar, el total de hoy pasa de cuatro a cinco. El filtro Bienestar muestra las tres actividades completadas. El detalle de Caminar presenta una racha de seis días, el resumen del mes y el calendario anual.',
+      'Un teléfono con tenis salta la cuerda. Al registrar el hábito, la racha llega a 21 días. Se muestran el calendario, las animaciones y los grupos compartidos. Sofía acepta una invitación y marca un hábito. El teléfono riega una planta y registra la tarea desde el widget. La versión ampliada incluye una vista previa de los ajustes de texto y los puntos. El día termina con diez de diez hábitos completados.',
     demoNote:
-      'El video y las capturas muestran la interfaz Android con datos de ejemplo. La demo web guarda los cambios solo hasta que recargues la página.',
+      'El video y las capturas usan datos de ejemplo. Los ajustes de texto y los puntos aparecen como vista previa. Los cambios de la demo se borran al recargar la página.',
     demoDetail:
       'Esta demo reproduce el registro semanal en el navegador. Cambia de día para corregir un hábito o filtra por grupo. Los totales se recalculan con cada marca.',
     slides: [

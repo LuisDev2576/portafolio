@@ -30,8 +30,8 @@ async function checkImage(page: Page, selector: string) {
 
 test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.tile')).toHaveCount(3);
-  await expect(page.locator('.more .worklist a')).toHaveCount(3);
+  await expect(page.locator('.tile')).toHaveCount(projects.length);
+  await expect(page.locator('.more .tile a')).toHaveCount(3);
   for (const p of projects) {
     await expect(page.locator('.selected a[href="' + projectUrl(p) + '"]')).toHaveCount(1);
   }
@@ -216,10 +216,8 @@ const films = [
   { slug: 'aurea-studio', name: 'Áurea Studio', label: '0:55', duration: 55, cues: 9 },
   { slug: 'casa-sonada', name: 'Casa soñada', label: '1:20', duration: 80, cues: 14 },
   { slug: 'idoc', name: 'iDOC', label: '1:23', duration: 83, cues: 26 },
-];
-const tours = [
-  { slug: 'funnycat', name: 'Funny Cat', label: '0:18', duration: 18, cues: 6 },
-  { slug: 'dia-a-dia', name: 'Día a día', label: '0:17', duration: 17, cues: 5 },
+  { slug: 'funnycat', name: 'Funny Cat', label: '0:24', duration: 24, cues: 8 },
+  { slug: 'dia-a-dia', name: 'Día a día', label: '1:44', duration: 104, cues: 23 },
 ];
 
 test('los avances de la portada se pueden pausar por separado', async ({ page }) => {
@@ -234,7 +232,7 @@ test('los avances de la portada se pueden pausar por separado', async ({ page })
         .map((v) => v.closest<HTMLElement>('[data-film-preview]')!.dataset.filmPreview)
         .sort(),
     );
-  await clips.last().scrollIntoViewIfNeeded();
+  await page.locator('.selected').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const all = films.map((film) => film.slug).sort();
   await expect.poll(playing).toEqual(all);
   for (const film of films) {
@@ -245,8 +243,7 @@ test('los avances de la portada se pueden pausar por separado', async ({ page })
   }
 });
 
-for (const film of [...films, ...tours]) {
-  const compact = films.includes(film);
+for (const film of films) {
   test(film.name + ' · de la portada al video completo con subtítulos', async ({ page }) => {
     const folder = '/media/' + film.slug + '/';
     const files: string[] = [];
@@ -263,27 +260,22 @@ for (const film of [...films, ...tours]) {
     const toggle = scene.locator('[data-toggle-clip]');
     const moving = () =>
       clip.evaluate((v: HTMLVideoElement) => v.currentTime > 0 && !v.paused && v.muted && v.loop);
-    if (compact) {
-      await clip.scrollIntoViewIfNeeded();
-      await expect.poll(moving).toBe(true);
-      expect(requested()).toEqual(new Set(['avance-sm.mp4']));
-      await toggle.click();
-      expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-      await toggle.click();
-      await expect.poll(moving).toBe(true);
-      const card = (await clip.boundingBox())!;
-      await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
-    } else {
-      expect(requested().size).toBe(0);
-      await page.locator('.more a[href="/proyectos/' + film.slug + '/"]').click();
-    }
+    await clip.scrollIntoViewIfNeeded();
+    await expect.poll(moving).toBe(true);
+    expect(requested()).toEqual(new Set(['avance-sm.mp4']));
+    await toggle.click();
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await toggle.click();
+    await expect.poll(moving).toBe(true);
+    const card = (await clip.boundingBox())!;
+    await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
     await expect(page).toHaveURL('/proyectos/' + film.slug + '/');
     await expect.poll(moving).toBe(true);
-    expect(requested()).toEqual(new Set(compact ? ['avance-sm.mp4', 'avance.mp4'] : ['avance.mp4']));
+    expect(requested()).toEqual(new Set(['avance-sm.mp4', 'avance.mp4']));
     expect(files.some((path) => path.endsWith('/recorrido.mp4'))).toBe(false);
     const open = page.locator('[data-play]');
     await expect(open).toContainText(film.label);
-    if (!compact) await expect(open).toContainText('Sin audio');
+    await expect(open).not.toContainText('Sin audio');
     const full = page.locator('[data-player] video');
     await open.press('Space');
     await expect(full).toBeFocused();
@@ -468,23 +460,31 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
     await checkImage(page, '.identity img');
     await checkImage(page, '.sculpture img');
     await expect(page.locator('.sculpture button')).toBeHidden();
-    for (const film of [...films, ...tours]) {
+    for (const film of films) {
       await page.goto('/');
-      if (films.includes(film)) {
-        const card = page.locator('.tile [data-film-preview="' + film.slug + '"] [data-clip]');
-        await expect(card).toHaveAttribute('poster', '/media/' + film.slug + '/fotograma-sm.webp');
-      } else {
-        await checkImage(page, '.more a[href="/proyectos/' + film.slug + '/"] img');
-      }
+      const card = page.locator('.tile [data-film-preview="' + film.slug + '"] [data-clip]');
+      const folder = '/media/' + film.slug + '/';
+      const revision = new URL((await card.getAttribute('poster'))!, page.url()).search;
+      expect(revision).toMatch(/^[?]v=[a-f0-9]{8}$/);
+      await expect(card).toHaveAttribute('poster', folder + 'fotograma-sm.webp' + revision);
+      await expect(card).toHaveAttribute('data-clip', folder + 'avance-sm.mp4' + revision);
       await page.getByRole('link', { name: new RegExp(film.name) }).click();
       await expect(page.locator('[data-play]')).toHaveAttribute(
         'href',
-        new RegExp('^/media/' + film.slug + '/recorrido[.]mp4[?]v=[a-f0-9]{8}$'),
+        folder + 'recorrido.mp4' + revision,
       );
       await expect(page.locator('[data-toggle-clip]')).toBeHidden();
       await expect(page.locator('[data-clip]')).toHaveAttribute(
         'poster',
-        '/media/' + film.slug + '/fotograma.webp',
+        folder + 'fotograma.webp' + revision,
+      );
+      await expect(page.locator('[data-clip]')).toHaveAttribute(
+        'data-clip',
+        folder + 'avance.mp4' + revision,
+      );
+      await expect(page.locator('[data-player] track')).toHaveAttribute(
+        'src',
+        folder + 'sonido.vtt' + revision,
       );
     }
     await page.goto('/proyectos/casa-sonada/');

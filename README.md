@@ -19,9 +19,9 @@ Sitio personal de desarrollo de software. Astro genera una página HTML por proy
 
 El repositorio contiene el código del portafolio y los recursos preparados para su presentación pública. Las demostraciones se ejecutan localmente y se reinician al recargar la página.
 
-Las tarjetas de Áurea Studio, Casa soñada e iDOC y sus fichas muestran avances silenciosos de 7,8 segundos. Al pulsar «Ver video» se carga el video completo en Full HD con audio y subtítulos en español. Áurea dura 55 segundos, Dream House 1 minuto y 20 segundos e iDOC 1 minuto y 23 segundos. Los avances se pausan al salir de la pantalla y respetan las preferencias de reducción de movimiento y ahorro de datos del navegador.
+Áurea Studio, Casa soñada, iDOC, Funny Cat y Día a día tienen avances silenciosos de 7,8 segundos en la portada y en cada ficha. Se pausan al salir de la pantalla y respetan las preferencias de reducción de movimiento y ahorro de datos del navegador. El video completo en Full HD con audio y subtítulos en español solo se carga al pulsar «Ver video».
 
-Las fichas de Funny Cat y Día a día incluyen recorridos sin audio de 18 y 17 segundos, respectivamente, con subtítulos descriptivos en español. En la portada se usan imágenes estáticas para ambos proyectos.
+En Funny Cat, «Sigue el punto» recorre la tienda en 24 segundos. En Día a día, el corte ampliado de «Un salto cada día» dura 1 minuto y 44 segundos e incluye una vista previa de los ajustes de texto y del sistema de puntos.
 
 ## Torsión
 
@@ -48,6 +48,8 @@ npm run dev
 ## Contenido
 
 El perfil se mantiene en [site.ts](src/data/site.ts). Los textos, las tecnologías, los enlaces y el orden de cada galería están en [projects.ts](src/data/projects.ts). Cada carpeta de [public/media](public/media) contiene las imágenes WebP y el video MP4 de su ficha.
+
+Al sustituir una película, actualiza sus dos avances, fotogramas y subtítulos junto con la duración y la descripción. Usa los ocho primeros caracteres del SHA-256 del MP4 completo en `featuredVideo.version` para que el navegador cargue juntos los archivos de la nueva versión.
 
 Después de editar el perfil, la animación o los proyectos, ejecuta `npm run assets` para actualizar el PDF, el primer fotograma de Torsión y las imágenes para compartir. Revisa los archivos generados y vuelve a compilar. La maqueta de Casa soñada se carga bajo demanda, con una vista estática de respaldo.
 
