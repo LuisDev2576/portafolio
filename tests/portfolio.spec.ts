@@ -28,9 +28,13 @@ async function checkImage(page: Page, selector: string) {
     .toBe(true);
 }
 
-test('la portada lleva a los cinco proyectos, al perfil y a un PDF descargable', async ({ page }) => {
+test('la portada lleva a todos los proyectos, al perfil y a un PDF descargable', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.tile')).toHaveCount(3);
+  await expect(page.locator('.more .worklist a')).toHaveCount(3);
+  for (const p of projects) {
+    await expect(page.locator('.selected a[href="' + projectUrl(p) + '"]')).toHaveCount(1);
+  }
   await page.getByRole('link', { name: 'Ver todos' }).click();
   await expect(page.locator('.worklist a')).toHaveCount(projects.length);
   await page.locator('.worklist a').first().click();
@@ -94,19 +98,68 @@ async function tryDemo(page: Page, p: Project) {
       }
       break;
     }
+    case 'funnycat': {
+      const photo = page.locator('[data-model-image]');
+      const models = page.locator('[data-model]');
+      const swatches = page.locator('[data-fabric]');
+      await expect(models).toHaveCount(3);
+      await expect(swatches).toHaveCount(10);
+      for (const model of await models.all()) {
+        await model.click();
+        const name = (await model.innerText()).trim();
+        for (const swatch of await swatches.all()) {
+          const fabric = await swatch.getAttribute('title');
+          await swatch.click();
+          await expect(swatch).toHaveAttribute('aria-pressed', 'true');
+          const selection = name + ' en tela ' + fabric;
+          await expect(page.locator('[data-message]')).toContainText(selection);
+          await expect(photo).toHaveAttribute('alt', 'Gimnasio ' + selection);
+          await expect(photo).toHaveAttribute(
+            'src',
+            '/media/funnycat/telas/' +
+              name.toLowerCase() +
+              '-' +
+              (await swatch.getAttribute('data-fabric')) +
+              '.webp',
+          );
+          await checkImage(page, '[data-model-image]');
+        }
+      }
+      await swatches.evaluateAll((buttons: HTMLButtonElement[]) => {
+        for (const index of [0, 6, 1, 7]) buttons[index].click();
+      });
+      await expect(photo).toHaveAttribute('alt', 'Gimnasio Olimpo en tela Menta');
+      await expect(page.locator('[data-demo] a')).toHaveCount(0);
+      break;
+    }
     case 'dia-a-dia': {
-      await expect(page.locator('[data-progress]')).toContainText('3 de 4');
+      const progress = page.locator('[data-progress]');
+      await expect(progress).toHaveText('Viernes · 3 de 4 · 15 en la semana');
       await page.locator('[data-habit="2"]').click();
-      await expect(page.locator('[data-progress]')).toContainText('4 de 4');
+      await expect(progress).toHaveText('Viernes · 4 de 4 · 16 en la semana');
+      await expect(page.locator('.habit-week [data-done]')).toHaveCount(16);
+      await page.locator('[data-filter="Aprender"]').click();
+      await expect(page.locator('[data-habit]:visible')).toHaveCount(2);
+      await expect(progress).toHaveText('Viernes · 2 de 2 · 10 en la semana');
+      await page.locator('[data-filter="Bienestar"]').click();
       await page.locator('[data-day="2"]').click();
-      await expect(page.locator('[data-progress]')).toContainText('3 de 4');
+      await expect(progress).toHaveText('Miércoles · 1 de 2 · 6 en la semana');
+      await page.locator('[data-filter="Todos"]').click();
+      await expect(progress).toHaveText('Miércoles · 3 de 4 · 16 en la semana');
       await page.locator('[data-day="4"]').click();
-      await expect(page.locator('[data-progress]')).toContainText('4 de 4');
+      await expect(progress).toHaveText('Viernes · 4 de 4 · 16 en la semana');
       break;
     }
   }
   await page.locator('.expand').click();
   await expect(page.locator('dialog [data-demo]')).toBeVisible();
+  if (p.slug === 'funnycat')
+    await expect(page.locator('dialog [data-model-image]')).toHaveAttribute(
+      'alt',
+      'Gimnasio Olimpo en tela Menta',
+    );
+  if (p.slug === 'dia-a-dia')
+    await expect(page.locator('dialog [data-progress]')).toContainText('4 de 4');
   await page.locator('[data-close]').click();
   await expect(page.locator('.normal-view .viewer')).toBeVisible();
   await page.locator('[data-try]').click();
@@ -164,6 +217,10 @@ const films = [
   { slug: 'casa-sonada', name: 'Casa soñada', label: '1:20', duration: 80, cues: 14 },
   { slug: 'idoc', name: 'iDOC', label: '1:23', duration: 83, cues: 26 },
 ];
+const tours = [
+  { slug: 'funnycat', name: 'Funny Cat', label: '0:18', duration: 18, cues: 6 },
+  { slug: 'dia-a-dia', name: 'Día a día', label: '0:17', duration: 17, cues: 5 },
+];
 
 test('los avances de la portada se pueden pausar por separado', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -188,8 +245,9 @@ test('los avances de la portada se pueden pausar por separado', async ({ page })
   }
 });
 
-for (const film of films) {
-  test(film.name + ' · del avance silencioso al video completo con sonido', async ({ page }) => {
+for (const film of [...films, ...tours]) {
+  const compact = films.includes(film);
+  test(film.name + ' · de la portada al video completo con subtítulos', async ({ page }) => {
     const folder = '/media/' + film.slug + '/';
     const files: string[] = [];
     const requested = () =>
@@ -205,21 +263,27 @@ for (const film of films) {
     const toggle = scene.locator('[data-toggle-clip]');
     const moving = () =>
       clip.evaluate((v: HTMLVideoElement) => v.currentTime > 0 && !v.paused && v.muted && v.loop);
-    await clip.scrollIntoViewIfNeeded();
-    await expect.poll(moving).toBe(true);
-    expect(requested()).toEqual(new Set(['avance-sm.mp4']));
-    await toggle.click();
-    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-    await toggle.click();
-    await expect.poll(moving).toBe(true);
-    const card = (await clip.boundingBox())!;
-    await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
+    if (compact) {
+      await clip.scrollIntoViewIfNeeded();
+      await expect.poll(moving).toBe(true);
+      expect(requested()).toEqual(new Set(['avance-sm.mp4']));
+      await toggle.click();
+      expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+      await toggle.click();
+      await expect.poll(moving).toBe(true);
+      const card = (await clip.boundingBox())!;
+      await page.mouse.click(card.x + card.width / 2, card.y + card.height / 2);
+    } else {
+      expect(requested().size).toBe(0);
+      await page.locator('.more a[href="/proyectos/' + film.slug + '/"]').click();
+    }
     await expect(page).toHaveURL('/proyectos/' + film.slug + '/');
     await expect.poll(moving).toBe(true);
-    expect(requested()).toEqual(new Set(['avance-sm.mp4', 'avance.mp4']));
+    expect(requested()).toEqual(new Set(compact ? ['avance-sm.mp4', 'avance.mp4'] : ['avance.mp4']));
     expect(files.some((path) => path.endsWith('/recorrido.mp4'))).toBe(false);
     const open = page.locator('[data-play]');
     await expect(open).toContainText(film.label);
+    if (!compact) await expect(open).toContainText('Sin audio');
     const full = page.locator('[data-player] video');
     await open.press('Space');
     await expect(full).toBeFocused();
@@ -357,11 +421,11 @@ test('teclado entre los controles, la demo y el reproductor', async ({ page }) =
   await demo.press('Enter');
   await expect(page.locator('[data-demo]')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.locator('[data-day="0"]')).toBeFocused();
+  await expect(page.locator('[data-filter="Todos"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(demo).toBeFocused();
   await play.press('Space');
-  await expect(page.locator('video')).toBeFocused();
+  await expect(page.locator('[data-player] video')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(play).toBeFocused();
   await expect(page.locator('[data-photo]')).toBeVisible();
@@ -404,10 +468,14 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
     await checkImage(page, '.identity img');
     await checkImage(page, '.sculpture img');
     await expect(page.locator('.sculpture button')).toBeHidden();
-    for (const film of films) {
+    for (const film of [...films, ...tours]) {
       await page.goto('/');
-      const card = page.locator('.tile [data-film-preview="' + film.slug + '"] [data-clip]');
-      await expect(card).toHaveAttribute('poster', '/media/' + film.slug + '/fotograma-sm.webp');
+      if (films.includes(film)) {
+        const card = page.locator('.tile [data-film-preview="' + film.slug + '"] [data-clip]');
+        await expect(card).toHaveAttribute('poster', '/media/' + film.slug + '/fotograma-sm.webp');
+      } else {
+        await checkImage(page, '.more a[href="/proyectos/' + film.slug + '/"] img');
+      }
       await page.getByRole('link', { name: new RegExp(film.name) }).click();
       await expect(page.locator('[data-play]')).toHaveAttribute(
         'href',
@@ -424,8 +492,11 @@ test('el contenido esencial y los enlaces multimedia funcionan sin JavaScript', 
     await expect(page.locator('[data-try]')).toBeHidden();
     await page.locator('[data-name=noche]').click();
     await expect(page).toHaveURL(/noche\.webp$/);
-    await page.goto('/proyectos/dia-a-dia/');
-    await expect(page.locator('[data-play]')).toHaveAttribute('href', '/media/dia-a-dia/recorrido.mp4');
+    await page.goto('/proyectos/licitaradar/');
+    await expect(page.locator('[data-play]')).toHaveAttribute(
+      'href',
+      '/media/licitaradar/recorrido.mp4',
+    );
   } finally {
     await page.close();
   }

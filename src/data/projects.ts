@@ -1,4 +1,4 @@
-export type Slug = 'casa-sonada' | 'aurea-studio' | 'idoc' | 'licitaradar' | 'dia-a-dia';
+export type Slug = 'casa-sonada' | 'aurea-studio' | 'idoc' | 'funnycat' | 'licitaradar' | 'dia-a-dia';
 
 export type Slide = {
   image: string;
@@ -18,7 +18,7 @@ export type Project = {
   action: string;
   duration: string;
   transcript: string;
-  featuredVideo?: { title: string; src: string };
+  featuredVideo?: { title: string; src: string; silent?: boolean };
   slides: Slide[];
   demoNote: string;
   demoDetail?: string;
@@ -186,6 +186,72 @@ export const projects: Project[] = [
     links: [{ label: 'Conocer iDOC', href: 'https://idocsas.co/software/' }],
   },
   {
+    name: 'Funny Cat',
+    slug: 'funnycat',
+    area: 'Catálogo de muebles para gatos',
+    type: 'Catálogo web interactivo',
+    summary:
+      'Desarrollé el catálogo de Funny Cat Colombia. Puedes explorar 25 productos, probar diez telas en cada gimnasio y llevar tu elección a WhatsApp.',
+    technical:
+      'Generé las páginas con Python a partir de un catálogo en JSON. Cada producto tiene su propia URL. JavaScript sincroniza la foto, la tela elegida y el mensaje de WhatsApp.',
+    tech: ['JavaScript', 'Python', 'HTML', 'CSS', 'Firebase'],
+    action: 'Probar telas',
+    duration: '0:18',
+    featuredVideo: {
+      title: 'Un diseño, diez telas',
+      src: '/media/funnycat/recorrido.mp4?v=c4047e8c',
+      silent: true,
+    },
+    transcript:
+      'Desde la portada de Funny Cat se abre el catálogo y se filtran los gimnasios. En la ficha de Atenea, el selector cambia la tela a menta, borgoña, azul rey y arequipe. La vista ampliada muestra la hamaca y los postes del modelo elegido.',
+    demoNote: 'Prueba tres modelos del catálogo. El mensaje es una vista previa y no se envía.',
+    demoDetail:
+      'Preparé 200 imágenes WebP para 20 modelos. Cada tela tiene su propia imagen transparente. Al cambiar de color, el mueble conserva el tamaño y la posición.',
+    slides: [
+      {
+        image: 'telas',
+        label: 'Telas',
+        alt: 'Selector de las diez telas de Atenea con la variante Menta activa.',
+      },
+      {
+        image: 'inicio',
+        label: 'Inicio',
+        alt: 'Portada de Funny Cat Colombia con el gimnasio Apolo y acceso al catálogo.',
+        detail:
+          'Al pulsar sobre Apolo se abre la ficha del gimnasio. El botón «Ver catálogo» lleva a las tres categorías de productos, cada una con un enlace propio.',
+      },
+      {
+        image: 'catalogo',
+        label: 'Catálogo',
+        alt: 'Catálogo con filtros de categoría y tarjetas de Huella, Dark y Atenea.',
+        detail:
+          'El filtro actualiza los productos, el contador y la URL. Así se puede compartir una categoría y volver a ella con los controles del navegador.',
+      },
+      {
+        image: 'pared',
+        label: 'Pared',
+        alt: 'Selección de gimnasios de pared con los diseños Maca, Curve y Curvi.',
+        detail:
+          'Las tarjetas de pared usan las mismas imágenes recortadas que las fichas de producto. Cada conjunto conserva la posición relativa de sus módulos.',
+      },
+      {
+        image: 'medidas',
+        label: 'Medidas',
+        alt: 'Ficha técnica de Atenea con las dimensiones, los materiales y otros gimnasios.',
+        detail:
+          'Del mismo registro del catálogo salen las medidas, los materiales y las recomendaciones de modelos de la misma categoría.',
+      },
+    ],
+    ai: {
+      title: 'Recursos visuales',
+      items: [
+        { label: 'Muestras de tela', value: 'ImageGen' },
+        { label: 'Variantes del catálogo', value: '200 imágenes WebP' },
+      ],
+    },
+    links: [{ label: 'Visitar Funny Cat', href: 'https://funnycat.co/' }],
+  },
+  {
     name: 'LicitaRadar',
     slug: 'licitaradar',
     area: 'Análisis de licitaciones',
@@ -229,33 +295,57 @@ export const projects: Project[] = [
     area: 'Seguimiento de hábitos',
     type: 'Aplicación Android',
     summary:
-      'Creé Día a día para registrar mis hábitos en Android. Puedo marcar las actividades de cada día y ver cómo cambia mi rutina a lo largo de la semana.',
+      'Creé Día a día para registrar hábitos en Android. Puedes fijar metas, consultar tus rachas y compartir grupos con permisos de lectura o edición.',
     technical:
-      'En esta versión interactiva cada casilla vincula un hábito con un día. Al cambiar un registro, TypeScript recalcula el avance diario y el total semanal en el navegador.',
-    tech: ['Android', 'Firebase'],
+      'Construí la interfaz con Kotlin y Jetpack Compose. Firebase Authentication gestiona el acceso con Google y Firestore sincroniza los registros. El historial se carga por períodos al navegar por el calendario.',
+    tech: ['Kotlin', 'Jetpack Compose', 'Android', 'Firebase', 'Firestore'],
     action: 'Marcar hábitos',
-    duration: '0:09',
+    duration: '0:17',
+    featuredVideo: {
+      title: 'Mi semana en Día a día',
+      src: '/media/dia-a-dia/recorrido.mp4?v=8ef53c6e',
+      silent: true,
+    },
     transcript:
-      'Se completa un hábito y se corrige un registro de otro día. El contador diario y la vista semanal se actualizan.',
+      'Al marcar Caminar, el total de hoy pasa de cuatro a cinco. El filtro Bienestar muestra las tres actividades completadas. El detalle de Caminar presenta una racha de seis días, el resumen del mes y el calendario anual.',
     demoNote:
-      'Recreación web de la app Android con una semana de ejemplo. Los cambios se quedan en esta página.',
+      'El video y las capturas muestran la interfaz Android con datos de ejemplo. La demo web guarda los cambios solo hasta que recargues la página.',
+    demoDetail:
+      'Esta demo reproduce el registro semanal en el navegador. Cambia de día para corregir un hábito o filtra por grupo. Los totales se recalculan con cada marca.',
     slides: [
       {
-        image: 'hoy',
-        label: 'Hoy',
-        alt: 'Propuesta móvil con las cuatro actividades del día y el progreso semanal.',
+        image: 'telefonos',
+        label: 'Inicio',
+        alt: 'Pantalla de Día a día en Android con los temas claro y oscuro y el historial semanal.',
       },
       {
-        image: 'semana',
-        label: 'Semana',
-        alt: 'Registro de ejemplo con tareas y días marcados en violeta.',
+        image: 'grupos',
+        label: 'Grupos',
+        alt: 'Lista completa de hábitos y vista filtrada por el grupo Aprender.',
+        detail:
+          'Cada grupo tiene un color y se puede compartir con otra persona. El propietario decide quién puede consultar el progreso y quién puede editarlo.',
       },
       {
-        image: 'portada',
-        label: 'Calendario',
-        alt: 'Calendario ilustrado con casillas y marcas violetas.',
+        image: 'historial',
+        label: 'Rachas',
+        alt: 'Calendario de lectura con once días de racha y un resumen mensual con 23 días marcados.',
+        detail:
+          'Al corregir una fecha, la app vuelve a calcular la racha actual, el cumplimiento del mes y la mejor racha de ese período.',
       },
-      { image: 'rutina', label: 'Rutina', alt: 'Detalle del calendario de seguimiento personal.' },
+      {
+        image: 'frecuencia',
+        label: 'Metas',
+        alt: 'Programación para lunes, miércoles y viernes junto al historial anual.',
+        detail:
+          'Cada hábito admite días fijos, intervalos o metas semanales y mensuales. Los cambios de frecuencia tienen fecha de inicio para conservar la programación anterior.',
+      },
+      {
+        image: 'tableta',
+        label: 'Tableta',
+        alt: 'Día a día en una tableta Android con más columnas del historial visibles.',
+        detail:
+          'El tablero de Compose adapta el número de días visibles al ancho disponible. La columna de hoy permanece al alcance mientras consultas fechas anteriores.',
+      },
     ],
   },
 ];
@@ -264,6 +354,8 @@ export const projectUrl = (p: Project) => '/proyectos/' + p.slug + '/';
 export const media = (p: Project, image: string, small = false) =>
   '/media/' + p.slug + '/' + image + (small ? '-sm' : '') + '.webp';
 export const cover = (p: Project, small = false) => {
+  if (p.slug === 'funnycat') return media(p, 'inicio', small);
+  if (p.slug === 'dia-a-dia') return media(p, 'telefonos', small);
   if (p.slug === 'idoc' || p.slug === 'casa-sonada') {
     return media(p, small ? 'miniatura' : 'fotograma-sm');
   }

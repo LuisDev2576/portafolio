@@ -17,6 +17,8 @@ import {
   MapPin,
   SlidersHorizontal,
   CheckCheck,
+  Cat,
+  SwatchBook,
 } from '@lucide/astro';
 import Page from '../../layouts/Page.astro';
 import ProjectNav from '../../components/ProjectNav.astro';
@@ -37,10 +39,10 @@ const [TypeIcon, DemoIcon] = {
   'casa-sonada': [PanelsTopLeft, Box],
   'aurea-studio': [Gem, Palette],
   idoc: [FolderOpen, MapPin],
+  funnycat: [Cat, SwatchBook],
   licitaradar: [Radar, SlidersHorizontal],
   'dia-a-dia': [CalendarCheck, CheckCheck],
 }[p.slug];
-const example = p.slug === 'dia-a-dia';
 ---
 
 <Page
@@ -96,11 +98,11 @@ const example = p.slug === 'dia-a-dia';
         </button>
       </div>
       <section class="implementation">
-        <h2>{example ? 'Cómo funciona la demo' : 'Implementación'}</h2>
+        <h2>Implementación</h2>
         <p data-note data-main={p.technical} data-interactive={p.demoDetail || p.technical}>
           {p.technical}
         </p>
-        <h2>{example ? 'Plataforma de la app' : 'Tecnologías'}</h2>
+        <h2>Tecnologías</h2>
         <Stack items={p.tech} />
         {p.links && (
           <div class="live-links">

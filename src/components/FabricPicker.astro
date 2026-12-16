@@ -1,0 +1,230 @@
+---
+import { MessageCircle } from '@lucide/astro';
+
+const models = ['Atenea', 'Apolo', 'Olimpo'];
+const fabrics = [
+  ['arequipe', 'Arequipe'],
+  ['borgona', 'Borgoña'],
+  ['caramelo', 'Caramelo'],
+  ['azul-rey', 'Azul rey'],
+  ['gris-plata', 'Gris plata'],
+  ['gris-perla', 'Gris perla'],
+  ['rojo', 'Rojo'],
+  ['menta', 'Menta'],
+  ['lila-humo', 'Lila humo'],
+  ['negro', 'Negro'],
+];
+---
+
+<div class="chooser">
+  <div class="stage fabric-stage">
+    <div class="product-view">
+      <img
+        data-model-image
+        src="/media/funnycat/telas/atenea-menta.webp"
+        alt="Gimnasio Atenea en tela Menta"
+        width="529"
+        height="652"
+        loading="lazy"
+      />
+    </div>
+    <div class="choices">
+      <h3>Elige el modelo</h3>
+      <div class="models" role="group" aria-label="Modelo del gimnasio">
+        {models.map((model, i) => (
+          <button data-model={model.toLowerCase()} aria-pressed={i === 0}>
+            {model}
+          </button>
+        ))}
+      </div>
+      <h3>
+        Tela <span data-fabric-title>Menta</span>
+      </h3>
+      <div class="fabrics" role="group" aria-label="Color de la tela">
+        {fabrics.map(([id, name]) => (
+          <button data-fabric={id} aria-label={name} title={name} aria-pressed={id === 'menta'}>
+            <img
+              width="42"
+              height="42"
+              alt=""
+              loading="lazy"
+              src={'/media/funnycat/telas/' + id + '.webp'}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="message">
+      <MessageCircle size={22} aria-hidden="true" />
+      <div>
+        <strong>Vista previa de WhatsApp</strong>
+        <p data-message role="status">
+          Hola, Funny Cat. Me interesa el gimnasio Atenea en tela Menta.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .chooser {
+    container-type: inline-size;
+  }
+  .fabric-stage {
+    color: #103731;
+    background: #fcf5e9;
+    padding: 8cqw 5cqw 5cqw;
+    gap: 4cqw;
+    grid-template-columns: 41% minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: stretch;
+    font-size: clamp(0.78rem, 2.63cqw, 1.05rem);
+    min-height: 300px;
+  }
+  .product-view {
+    height: 100%;
+    min-height: 0;
+    position: relative;
+    isolation: isolate;
+  }
+  .product-view::before {
+    content: '';
+    position: absolute;
+    inset: 4% -3%;
+    border-radius: 46% 54% 45% 55% / 57% 45% 55% 43%;
+    background: #c5e9dc;
+    transform: rotate(9deg);
+    z-index: -1;
+  }
+  .product-view img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px #11351414);
+  }
+  .choices h3 {
+    margin: 0 0 1.7cqw;
+    display: flex;
+    align-items: baseline;
+    gap: 1.8cqw;
+    letter-spacing: -0.035em;
+    font-size: clamp(0.9rem, 3.15cqw, 1.25rem);
+    line-height: 1.1;
+  }
+  .choices h3 span {
+    color: #31554e;
+    font-size: 0.88em;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+  .models,
+  .fabrics {
+    display: grid;
+  }
+  .models {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7cqw;
+    margin-bottom: 4cqw;
+  }
+  .models button {
+    min-height: 38px;
+    letter-spacing: -0.03em;
+    font-weight: 680;
+    border: 1px solid #10373158;
+    border-radius: 30px;
+    font-size: 0.93em;
+  }
+  .models button[aria-pressed='true'] {
+    background: #103731;
+    color: #fff;
+  }
+  .fabrics {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.72cqw;
+  }
+  .fabrics button {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    padding: 3px;
+    max-width: 54px;
+    border: 2px solid transparent;
+  }
+  .fabrics button img {
+    display: block;
+    border-radius: 50%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .chooser button:hover,
+  .chooser button[aria-pressed='true'] {
+    border-color: #103731;
+  }
+  .chooser button:focus-visible {
+    outline: 3px solid #204deb;
+    outline-offset: 1px;
+  }
+  .message {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqw;
+    background: white;
+    border: 1px solid #e6dfd6;
+    border-radius: 12px;
+    padding: 2.5cqw 3cqw;
+    grid-column: 1/-1;
+    line-height: 1.35;
+  }
+  .message svg {
+    flex: none;
+    color: #117654;
+  }
+  .message p {
+    font-size: 0.96em;
+    line-height: 1.33;
+    margin-top: 3px;
+    color: #37534d;
+  }
+  @container (max-width:424px) {
+    .fabric-stage {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(150px, 48cqw) auto auto;
+      aspect-ratio: auto;
+      gap: 12px;
+      padding: 16px 6%;
+    }
+    .product-view {
+      width: 75%;
+      justify-self: center;
+    }
+    .choices h3 {
+      font-size: 1rem;
+      margin-bottom: 7px;
+    }
+    .models {
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+    .models button {
+      font-size: 0.86rem;
+    }
+    .fabrics {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px 6px;
+    }
+    .fabrics button {
+      max-width: 42px;
+    }
+    .message {
+      padding: 11px 12px;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+  }
+</style>

@@ -33,25 +33,81 @@ function mountOpportunities(root: HTMLElement) {
   });
 }
 
+function mountFabrics(root: HTMLElement) {
+  const photo = root.querySelector<HTMLImageElement>('[data-model-image]')!;
+  const title = root.querySelector('[data-fabric-title]')!;
+  const message = root.querySelector('[data-message]')!;
+  let request = 0;
+  async function change() {
+    const current = ++request;
+    const model = root.querySelector<HTMLButtonElement>('[data-model][aria-pressed="true"]')!;
+    const swatch = root.querySelector<HTMLButtonElement>('[data-fabric][aria-pressed="true"]')!;
+    const name = model.textContent!.trim();
+    const fabric = swatch.title;
+    const next = new Image();
+    const src = '/media/funnycat/telas/' + model.dataset.model + '-' + swatch.dataset.fabric + '.webp';
+    title.textContent = fabric;
+    photo.setAttribute('aria-busy', 'true');
+    message.textContent =
+      'Hola, Funny Cat. Me interesa el gimnasio ' + name + ' en tela ' + fabric + '.';
+    next.src = src;
+    try {
+      await next.decode();
+      if (current !== request) return;
+      photo.src = src;
+      photo.alt = 'Gimnasio ' + name + ' en tela ' + fabric;
+      photo.hidden = false;
+    } catch {
+      if (current !== request) return;
+      photo.hidden = true;
+      message.textContent =
+        'No se pudo cargar esta tela. Prueba otra muestra o vuelve a seleccionarla.';
+    } finally {
+      if (current === request) photo.removeAttribute('aria-busy');
+    }
+  }
+  options(root, 'data-model', change);
+  options(root, 'data-fabric', change);
+}
+
 function mountWeek(root: HTMLElement) {
-  const habits = root.querySelectorAll<HTMLButtonElement>('[data-habit]');
+  const habits = [...root.querySelectorAll<HTMLButtonElement>('[data-habit]')];
   const progress = root.querySelector<HTMLElement>('[data-progress]')!;
   // Un bit por día, empezando el lunes. El ejemplo vive solo en esta pestaña.
   const week = [55, 29, 15, 17];
   let day = 4;
+  let group = 'Todos';
   function showDay() {
     let total = 0,
       completed = 0;
     habits.forEach((habit, index) => {
+      habit.hidden = group !== 'Todos' && group !== habit.dataset.group;
+      if (habit.hidden) return;
       const checked = Boolean(week[index] & (1 << day));
       habit.setAttribute('aria-pressed', String(checked));
       if (checked) completed++;
-      for (let j = 0; j < 7; j++) total += (week[index] >> j) & 1;
+      habit.querySelectorAll('.habit-week i').forEach((mark, j) => {
+        const done = Boolean(week[index] & (1 << j));
+        mark.toggleAttribute('data-done', done);
+        mark.toggleAttribute('data-selected', j === day);
+        if (done) total++;
+      });
     });
     const dayName = root.querySelector('[data-day="' + day + '"]')?.getAttribute('aria-label');
     progress.textContent =
-      dayName + ' · ' + completed + ' de ' + habits.length + ' · ' + total + ' en la semana';
+      dayName +
+      ' · ' +
+      completed +
+      ' de ' +
+      habits.filter((h) => !h.hidden).length +
+      ' · ' +
+      total +
+      ' en la semana';
   }
+  options(root, 'data-filter', (button) => {
+    group = button.dataset.filter!;
+    showDay();
+  });
   options(root, 'data-day', (_, i) => {
     day = i;
     showDay();
@@ -67,6 +123,9 @@ function mountWeek(root: HTMLElement) {
 
 export async function mountDemo(root: HTMLElement) {
   switch (root.dataset.demo) {
+    case 'funnycat':
+      mountFabrics(root);
+      break;
     case 'casa-sonada':
       try {
         const { mountHouse } = await import('./house');

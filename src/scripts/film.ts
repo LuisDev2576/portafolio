@@ -39,10 +39,15 @@ export function mountFilm(root: HTMLElement) {
     sync();
   });
   document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(root);
+  // Pausar también cuando solo asoma un borde del avance.
+  const threshold = 0.15;
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.intersectionRatio >= threshold;
+      sync();
+    },
+    { threshold },
+  ).observe(root);
   sync();
 
   const player = root.querySelector<HTMLElement>('[data-player]');

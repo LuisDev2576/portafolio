@@ -1,10 +1,17 @@
 ---
 import { Box, RotateCcw, RotateCw, MapPin, Radar, Check, CalendarDays } from '@lucide/astro';
 import { media, type Project } from '../data/projects';
+import FabricPicker from './FabricPicker.astro';
 const { project: p } = Astro.props as { project: Project };
 const locations = ['A-02', 'B-03', 'C-05'];
 const categories = ['Tecnología', 'Dotación', 'Servicios'];
 const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const habits = [
+  ['Leer 20 minutos', 'Aprender'],
+  ['Caminar', 'Bienestar'],
+  ['Estudiar inglés', 'Aprender'],
+  ['Meditar', 'Bienestar'],
+];
 ---
 
 <div class="demo" hidden data-demo={p.slug} role="group" aria-label={'Demo de ' + p.name}>
@@ -131,13 +138,21 @@ const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
       </div>
     </>
   )}
+  {p.slug === 'funnycat' && <FabricPicker />}
   {p.slug === 'dia-a-dia' && (
     <>
       <div class="stage tracker">
         <h3>
           <CalendarDays size={22} aria-hidden="true" />
-          Mis hábitos
+          Día a día
         </h3>
+        <div class="habit-groups" role="group" aria-label="Filtrar por grupo">
+          {['Todos', 'Bienestar', 'Aprender'].map((name, i) => (
+            <button data-filter={name} aria-pressed={i === 0}>
+              {name}
+            </button>
+          ))}
+        </div>
         <div role="group" aria-label="Día de la semana" class="days">
           {days.map((name, i) => (
             <button data-day={i} aria-label={name} aria-pressed={i === 4}>
@@ -147,9 +162,16 @@ const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
         </div>
         <p role="status" data-progress></p>
         <div class="checks">
-          {['Leer', 'Caminar', 'Estudiar inglés', 'Meditar'].map((title, i) => (
-            <button data-habit={i} aria-pressed="false">
+          {habits.map(([title, group], i) => (
+            <button data-habit={i} data-group={group} aria-pressed="false">
               {title}
+              <span class="habit-week" aria-hidden="true">
+                {days.map(() => (
+                  <i>
+                    <Check size={13} />
+                  </i>
+                ))}
+              </span>
               <span>
                 <Check size={16} aria-hidden="true" />
               </span>

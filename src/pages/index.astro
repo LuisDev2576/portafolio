@@ -4,7 +4,9 @@ import Page from '../layouts/Page.astro';
 import Cover from '../components/Cover.astro';
 import FilmPreview from '../components/FilmPreview.astro';
 import Torsion from '../components/Torsion.astro';
-import { featured, projectUrl } from '../data/projects';
+import WorkList from '../components/WorkList.astro';
+import { featured, projects, projectUrl } from '../data/projects';
+const others = projects.filter((p) => !featured.includes(p));
 ---
 
 <Page
@@ -55,5 +57,11 @@ import { featured, projectUrl } from '../data/projects';
         </article>
       ))}
     </div>
+    {others.length > 0 && (
+      <section class="more" aria-labelledby="otros">
+        <h2 id="otros">Más proyectos</h2>
+        <WorkList list={others} />
+      </section>
+    )}
   </section>
 </Page>

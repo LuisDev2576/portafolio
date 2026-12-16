@@ -44,6 +44,7 @@ const poster = media(project, 'fotograma', compact);
               ·
             </span>{' '}
             {project.duration}
+            {feature.silent && <span class="silence"> · Sin audio</span>}
           </span>
         </span>
       </a>
@@ -200,6 +201,9 @@ const poster = media(project, 'fotograma', compact);
   }
   .divider {
     margin-inline: 0.2em;
+  }
+  .silence {
+    white-space: nowrap;
   }
   .cover {
     isolation: auto;

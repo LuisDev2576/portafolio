@@ -7,8 +7,11 @@ export const author = {
 };
 
 export const focusAreas = [
-  { name: 'Desarrollo móvil', tools: ['Kotlin', 'Compose Multiplatform', 'Android'] },
-  { name: 'Aplicaciones web', tools: ['JavaScript', 'TypeScript', 'React', 'Astro'] },
+  {
+    name: 'Desarrollo móvil',
+    tools: ['Kotlin', 'Jetpack Compose', 'Compose Multiplatform', 'Android'],
+  },
+  { name: 'Aplicaciones web', tools: ['JavaScript', 'TypeScript', 'React', 'Astro', 'Python'] },
   { name: 'Visualización 3D', tools: ['Three.js', 'WebGL', 'Blender'] },
   { name: 'Servicios y automatización', tools: ['Firebase', 'Firestore', 'Cloud Functions'] },
 ];
