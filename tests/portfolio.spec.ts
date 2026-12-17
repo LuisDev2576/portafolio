@@ -11,6 +11,10 @@ const domain = 'https://luisdev2576.web.app';
 
 const faults = new WeakMap<Page, string[]>();
 test.beforeEach(async ({ page }) => {
+  // Las comprobaciones del dominio público no deben alterar las estadísticas.
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
+  );
   const errors: string[] = [];
   faults.set(page, errors);
   page.on('pageerror', (e) => errors.push(e.message));

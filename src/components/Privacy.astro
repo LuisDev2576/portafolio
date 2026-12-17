@@ -1,70 +1,62 @@
 ---
-import { ChartNoAxesColumn, X, ShieldCheck } from '@lucide/astro';
+import { X } from '@lucide/astro';
 import '../styles/privacy.css';
 ---
 
-<aside class="choice" aria-label="Preferencias de analítica" data-private data-choice hidden>
-  <ChartNoAxesColumn size={20} aria-hidden="true" />
-  <p>
-    ¿Puedo medir clics, tiempo, desplazamiento y videos para reconstruir tu visita y mejorar el
-    portafolio?{' '}
-    <button type="button" data-options>
-      Detalles
-    </button>
-  </p>
-  <div class="choice-actions">
-    <button type="button" data-refuse>
-      Rechazar
-    </button>
-    <button type="button" data-allow>
-      Aceptar
-    </button>
-  </div>
-</aside>
-<dialog class="privacy" data-private aria-labelledby="privacy-heading">
+<div class="usage-notice" data-private hidden>
+  <span data-notice>Se envían estadísticas de uso.</span>
+  <button type="button" data-options aria-haspopup="dialog" aria-controls="privacy">
+    Privacidad
+  </button>
+</div>
+<dialog class="privacy" id="privacy" data-private aria-labelledby="privacy-heading">
   <div class="privacy-title">
-    <ShieldCheck size={22} aria-hidden="true" />
-    <h2 id="privacy-heading">Privacidad y analítica</h2>
+    <h2 id="privacy-heading">Privacidad</h2>
     <button type="button" data-dismiss aria-label="Cerrar preferencias">
       <X aria-hidden="true" size={20} />
     </button>
   </div>
   <p data-preference role="status"></p>
-  <p>
-    Con tu permiso, Luis Daniel Martínez puede reconstruir el orden y la duración de tus visitas a este
-    portafolio para mejorar la presentación de los proyectos. Puedes usarlo completo si rechazas.
-  </p>
-  <h3>Qué se guarda</h3>
-  <p>
-    Un identificador aleatorio de este navegador, el tipo de pantalla, la categoría del sitio de origen
-    y las páginas, secciones y controles que usas. También se miden tiempo activo, desplazamiento, zonas
-    aproximadas de clic, uso de demos, solicitudes del PDF y tramos de video reproducidos.
-  </p>
-  <p>
-    La analítica no guarda tu IP, nombre, texto escrito ni capturas de pantalla. No se puede medir qué
-    haces con el PDF descargado. Firebase procesa los datos técnicos necesarios para servir y proteger
-    el sitio.
-  </p>
-  <h3>Tu decisión</h3>
-  <p>
-    La elección se recuerda 30 días. Los recorridos se guardan en Firebase en EE. UU. y solo el
-    propietario puede consultarlos. El panel muestra los últimos 30 días y elimina registros más
-    antiguos al abrirse. Las visitas sin permiso quedan fuera del panel.
-  </p>
-  <p>
-    Puedes cambiar tu decisión en el pie de página. Rechazar detiene la medición. También puedes borrar
-    las visitas vinculadas a este navegador antes de limpiar sus datos.
-  </p>
-  <div class="choice-actions">
-    <button type="button" data-refuse>
-      Rechazar
-    </button>
-    <button type="button" data-allow>
-      Aceptar
-    </button>
+  <div class="privacy-settings">
+    <label for="usage">
+      <span>Estadísticas de uso</span>
+      <input type="checkbox" role="switch" id="usage" aria-describedby="usage-info" data-usage />
+    </label>
+    <p id="usage-info">
+      Se suman por página y día las aperturas, el tiempo activo, las secciones vistas, los clics y la
+      reproducción de videos. Cada aporte se suma sin identificarte, por eso no se puede retirar de los
+      totales.
+    </p>
+    <label for="sharing">
+      <span>Compartir mi recorrido</span>
+      <input type="checkbox" role="switch" id="sharing" aria-describedby="sharing-info" data-share />
+    </label>
+    <p id="sharing-info">
+      Es opcional. Al activarlo, un identificador aleatorio de este navegador permite reconstruir tus
+      visitas, incluidos el orden de las páginas, zonas aproximadas de clic, desplazamiento y tramos de
+      video. La autorización dura 30 días y puedes retirarla en cualquier momento.
+    </p>
   </div>
+  <details>
+    <summary>Uso y conservación de los datos</summary>
+    <p>
+      Luis Daniel Martínez usa estas estadísticas para mejorar el portafolio. El panel es privado. La
+      información se almacena en Firebase, en EE. UU., y se eliminan los registros de más de 30 días al
+      abrir el panel.
+    </p>
+    <p>
+      Se incluye el tipo de pantalla y la categoría de procedencia. Los informes no contienen tu nombre,
+      dirección IP, texto escrito ni capturas de pantalla. Firebase procesa datos técnicos necesarios
+      para prestar el servicio. No se mide el uso del PDF descargado.
+    </p>
+    <p>
+      Desactivar las estadísticas detiene ambos envíos en este navegador. También puedes borrar los
+      recorridos que hayas compartido mientras conserves los datos locales. Puedes seguir utilizando
+      todo el sitio con ambas opciones desactivadas.
+    </p>
+  </details>
   <button hidden type="button" data-forget>
-    Borrar mis visitas de este navegador
+    Borrar mis recorridos de este navegador
   </button>
   <p data-feedback role="status"></p>
 </dialog>

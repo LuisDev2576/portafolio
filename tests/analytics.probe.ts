@@ -20,6 +20,13 @@ async function read() {
   expect(res.ok).toBeTruthy();
   return Object.entries((await res.json()) || {}).map(([id, row]) => ({ ...(row as View), id }));
 }
+async function share(page: Page) {
+  await page.locator('.footer [data-options]').click();
+  await page.locator('[data-share]').check();
+  await expect(page.locator('[data-preference]')).toContainText('recorridos activados');
+  await page.locator('[data-dismiss]').click();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+}
 async function login(page: Page, email = owner) {
   await page.goto('/admin/');
   const [auth] = await Promise.all([
@@ -49,6 +56,7 @@ async function accessible(page: Page) {
 test.beforeEach(async () => {
   await seed('access/owner', owner);
   await seed('views', null);
+  await seed('totals', null);
 });
 test('solo se permite la escritura de la visita propia con campos conocidos', async () => {
   const visitor = async () => {
@@ -120,7 +128,7 @@ test('el recorrido real pasa de Inicio a iDOC, registra un salto y una descarga 
     if (r.status() >= 400) errors.push(new URL(r.url()).pathname + ' ' + r.status());
   });
   await page.goto('/?prueba=valor-no-permitido#prueba');
-  await page.locator('[data-choice] [data-allow]').click();
+  await share(page);
   await expect.poll(async () => (await read()).length).toBe(1);
   await page.locator('.tile-body[href="/proyectos/idoc/"]').click();
   const film = page.locator('[data-player] video');
@@ -187,7 +195,7 @@ test('al volver tras media hora se conserva el navegador y se abre otra sesión 
 }) => {
   await page.clock.install({ time: new Date(Date.now() - 32 * 60000) });
   await page.goto('/perfil/');
-  await page.locator('[data-choice] [data-allow]').click();
+  await share(page);
   await expect.poll(async () => (await read()).length).toBe(1);
   await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
   await page.waitForTimeout(520);
@@ -319,7 +327,7 @@ test('cada demo identifica sus propios controles y el panel puede abrir la sesi�
     ['dia-a-dia', '[data-habit]', 'habit-2'],
   ];
   await page.goto('/proyectos/');
-  await page.locator('[data-choice] [data-allow]').click();
+  await share(page);
   await expect.poll(async () => (await read()).length).toBe(1);
   for (const [id, control, action] of cases) {
     await page.goto('/proyectos/' + id + '/');
@@ -333,6 +341,7 @@ test('cada demo identifica sus propios controles y el panel puede abrir la sesi�
   const profile = await browser.newPage({ baseURL: 'http://127.0.0.1:4329' });
   try {
     await login(profile);
+    await profile.getByRole('button', { name: 'Recorridos compartidos', exact: true }).click();
     await expect(profile.locator('.visit-row')).toHaveCount(1);
     await profile.locator('.visit-row').click();
     await expect(profile.locator('.jump-pages button')).toHaveCount(6);
@@ -341,4 +350,179 @@ test('cada demo identifica sus propios controles y el panel puede abrir la sesi�
   } finally {
     await profile.close();
   }
+});
+
+const dayKey = () => Math.floor((Date.now() - 18000000) / 86400000);
+const totalsKey = () => 'totals/d' + dayKey();
+async function counters(p: string) {
+  const r = await fetch(endpoint(totalsKey() + '/' + p), { headers: admin });
+  expect(r.ok).toBeTruthy();
+  const data = ((await r.json()) ?? {}) as Record<string, Record<string, number>>;
+  return Object.fromEntries(
+    Object.entries(data).map(([k, val]) => [k, Object.values(val).reduce((a, b) => a + b, 0)]),
+  );
+}
+
+test('un aporte solo admite contadores conocidos de hoy, de una sola escritura y sin lectura pública', async () => {
+  const key = totalsKey() + '/home',
+    id = '3'.repeat(32);
+  const put = (location: string, body: unknown) =>
+    fetch(endpoint(location), { method: 'PUT', body: JSON.stringify(body) });
+  const first = key + '/opens/' + id;
+  expect((await put(first, 1)).ok).toBe(true);
+  for (const url of ['totals', totalsKey(), key, key + '/opens', first]) {
+    expect((await fetch(endpoint(url))).ok).toBe(false);
+  }
+  for (const body of [1, null, 2, { '.sv': { increment: 1 } }])
+    expect((await put(first, body)).ok).toBe(false);
+  for (const [name, body] of [
+    ['opens/sum', 3],
+    ['opens/' + '4'.repeat(32), 0],
+    ['active/' + id, 31],
+    ['clicks/' + id, 21],
+    ['pdf/' + id, '1'],
+    ['opens/user', 1],
+    ['name/' + id, 1],
+    ['ip/' + id, 1],
+    ['uid/' + id, 1],
+    ['watched/' + id, 0.7],
+    ['active/' + id, { t: 1 }],
+    ['plays/' + id, { '.value': 1, '.priority': 'no' }],
+  ] as const)
+    expect((await put(key + '/' + name, body)).ok, name).toBe(false);
+  expect((await put('totals/d' + (dayKey() - 1) + '/home/opens/' + id, 1)).ok).toBe(false);
+  expect((await put(totalsKey() + '/admin/opens/' + id, 1)).ok).toBe(false);
+  expect((await counters('home')).opens).toBe(1);
+});
+test('sin ajustes previos solo se suman métricas de uso y un salto del video no cuenta como reproducción', async ({
+  page,
+  context,
+}) => {
+  const identities: string[] = [],
+    ids = new Set<string>(),
+    problems: string[] = [];
+  let sent = 0;
+  page.on('request', (r) => {
+    const url = new URL(r.url());
+    if (/\/views\/|:9147|\/__\/firebase/.test(r.url())) identities.push(url.pathname);
+    if (!url.pathname.includes('/totals/')) return;
+    sent++;
+    if (
+      r.method() !== 'PATCH' ||
+      url.searchParams.has('auth') ||
+      r.headers().referer ||
+      r.headers().cookie
+    )
+      problems.push('Cabecera o identidad');
+    for (const [key, value] of Object.entries(r.postDataJSON())) {
+      const [name, id] = key.split('/');
+      if (
+        !/^[a-z0-9-]+$/.test(name) ||
+        !/^[a-f0-9]{32}$/.test(id) ||
+        ids.has(id) ||
+        !Number.isSafeInteger(value)
+      )
+        problems.push('Clave o valor incorrecto');
+      ids.add(id);
+    }
+  });
+  page.on('response', (r) => {
+    if (r.status() >= 400) problems.push(String(r.status()));
+  });
+  await page.goto('/proyectos/idoc/?utm_source=valor-privado#consulta');
+  await expect.poll(async () => (await counters('idoc')).opens).toBe(1);
+  await expect(page.locator('dialog[open],[data-choice]')).toHaveCount(0);
+  await page.locator('[data-play]').click();
+  const video = page.locator('[data-player] video');
+  await expect
+    .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+    .toBeGreaterThan(1.1);
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.currentTime = 40;
+  });
+  await expect
+    .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
+    .toBeGreaterThan(41.2);
+  await video.evaluate((el: HTMLVideoElement) => el.pause());
+  await page.locator('[data-close-film]').click();
+  await page.locator('[data-try]').click();
+  await page.waitForTimeout(1700);
+  await page.locator('[data-location-label]').first().click();
+  await expect.poll(async () => (await counters('idoc'))['seen-demo']).toBe(1);
+  const values = await counters('idoc');
+  expect(values).toMatchObject({
+    opens: 1,
+    plays: 1,
+    demo: 1,
+    'video-0': 1,
+    'video-4': 1,
+    'device-desktop': 1,
+  });
+  expect(values['video-2']).toBeUndefined();
+  expect(values.watched).toBeGreaterThanOrEqual(2);
+  expect(values.watched).toBeLessThan(14);
+  expect(values.clicks).toBeGreaterThanOrEqual(4);
+  expect(values.active).toBeGreaterThanOrEqual(3);
+  expect(identities).toEqual([]);
+  expect(problems).toEqual([]);
+  expect(await read()).toHaveLength(0);
+  expect(
+    await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]),
+  ).toEqual([]);
+  await page.locator('[data-options]').click();
+  await accessible(page);
+  await page.locator('[data-usage]').uncheck();
+  const n = sent;
+  await page.keyboard.press('Escape');
+  const other = await context.newPage();
+  await other.goto('/perfil/');
+  await expect(other.locator('[data-notice]')).toContainText('desactivadas');
+  await page.reload();
+  await page.waitForTimeout(500);
+  expect(sent).toBe(n);
+  expect(await counters('profile')).toEqual({});
+  expect(await read()).toHaveLength(0);
+});
+test('el informe general consolida una sola vez, limpia los días vencidos y separa los recorridos', async ({
+  page,
+}) => {
+  const slots = Object.fromEntries(
+    Array.from({ length: 10 }, (_, i) => [i.toString(16).padStart(32, '0'), 1]),
+  );
+  const expired = 'totals/d' + (dayKey() - 33);
+  await seed(expired + '/profile/opens', { sum: 20 });
+  await seed(totalsKey() + '/idoc', {
+    opens: slots,
+    plays: slots,
+    'seen-film': slots,
+    'video-3': slots,
+    active: { sum: 150 },
+  });
+  await login(page);
+  await expect(page.locator('.stats .stat').first().locator('strong')).toHaveText('10');
+  await expect
+    .poll(async () => await (await fetch(endpoint(expired), { headers: admin })).json())
+    .toBeNull();
+  await expect
+    .poll(
+      async () => await (await fetch(endpoint(totalsKey() + '/idoc/opens'), { headers: admin })).json(),
+    )
+    .toEqual({ sum: 10 });
+  await page.locator('.pt-row').filter({ hasText: 'iDOC' }).click();
+  await expect(page.locator('.count-film')).toContainText('10 aperturas con reproducción');
+  await accessible(page);
+  await page.getByRole('button', { name: 'Actualizar datos' }).click();
+  await expect(page.getByRole('button', { name: 'Actualizar datos' })).toBeEnabled();
+  expect((await counters('idoc')).opens).toBe(10);
+  await page.getByLabel('Período').selectOption('30');
+  await expect(page.locator('.day-chart button')).toHaveCount(30);
+  for (const width of [320, 390, 768, 1024, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(1);
+  }
+  await page.getByRole('button', { name: 'Recorridos compartidos', exact: true }).click();
+  await expect(page.locator('.onboarding')).toContainText('no hay recorridos compartidos');
+  await expect(page.locator('.visit-row')).toHaveCount(0);
 });

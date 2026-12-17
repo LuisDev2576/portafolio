@@ -5,26 +5,31 @@ export const VISIT = 'lm.visit.v1';
 export const QUEUE = 'lm.queue.v1';
 export const HISTORY = 'lm.records.v1';
 export const changes = 'lm:privacy';
-export type Choice = 'yes' | 'no' | 'unset';
+export type Choice = 'yes' | 'no' | 'general';
 export function blocked() {
-  return !!(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  return (
+    !!(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ||
+    navigator.doNotTrack === '1'
+  );
 }
 export function choice(): Choice {
   try {
     if (blocked()) return 'no';
     const stored = JSON.parse(localStorage.getItem(PREF) || 'null');
-    if (stored?.at > Date.now() - RETENTION && ['yes', 'no'].includes(stored.value))
-      return stored.value;
-    if (navigator.doNotTrack === '1') return 'no';
-    return 'unset';
+    // Una negativa previa sigue vigente. Caducar un permiso nunca habilita un recorrido.
+    if (stored?.value === 'no') return 'no';
+    if (stored?.value === 'yes' && stored.at > Date.now() - RETENTION && stored.at <= Date.now())
+      return 'yes';
+    return 'general';
   } catch {
     return 'no';
   }
 }
-export function decide(value: 'yes' | 'no') {
+export function decide(value: Choice) {
   try {
+    if (value !== 'no' && blocked()) return false;
     localStorage.setItem(PREF, JSON.stringify({ value, at: Date.now() }));
-    if (value === 'no') clearVisit();
+    if (value !== 'yes') clearVisit();
     window.dispatchEvent(new Event(changes));
   } catch {
     return false;

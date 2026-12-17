@@ -130,6 +130,9 @@ export type Snapshot = {
 };
 export type View = Snapshot & { id: string; uid: string; updated: number };
 export const DAY = 86400000;
+export const dayNumber = (t: number) => Math.floor((t - 5 * 3600000) / DAY);
+export type PageCounts = Record<string, number>;
+export type DailyCounts = Record<string, Partial<Record<Route, PageCounts>>>;
 export const RETENTION = 30 * DAY;
 export const BREAK = 30 * 60000;
 export const isProject = (s: string): s is ProjectKey => projects.some((p) => p === s);

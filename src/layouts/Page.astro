@@ -80,15 +80,12 @@ const label = title ? title + ' · ' + author.name : author.name + ' · ' + auth
           <CvLink compact />
         </nav>
       </header>
-      <Privacy />
       <main id="principal">
         <slot />
       </main>
       <footer class="footer">
         <span>{author.name}</span>
-        <button type="button" data-options data-private hidden>
-          Privacidad
-        </button>
+        <Privacy />
         <a href="/leer-cv/">Leer CV</a>
         <a href={author.github} rel="me">
           <CodeXml size={17} aria-hidden="true" /> GitHub <ArrowUpRight size={15} aria-hidden="true" />

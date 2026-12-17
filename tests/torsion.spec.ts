@@ -9,6 +9,12 @@ import {
   zoom,
 } from '../src/scripts/torsion/model';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
+  );
+});
+
 test('la torsión conserva su paso y deja margen durante toda la vuelta', async ({ page }) => {
   await page.goto('/');
   const stage = await page.locator('.sculpture').boundingBox();

@@ -1,6 +1,6 @@
 import { BREAK, DAY, type Route, type Snapshot, type Trace } from './model';
 import { choice, randomKey, VISIT } from './preferences';
-import { startUpload, upload } from './uploader';
+import type { Counters } from './counts';
 import { monitorFilm } from './film';
 import { regions, source, targetOf, visible } from './targets';
 
@@ -17,15 +17,17 @@ function visit(now: number, fallback?: string) {
   localStorage.setItem(VISIT, JSON.stringify({ id, last: now }));
   return id;
 }
-export function startRecording(page: Route) {
+export function startRecording(page: Route, counts: Counters, detail?: typeof import('./uploader')) {
   const controller = new AbortController(),
     { signal } = controller;
-  const stop = startUpload();
+  const stop = detail?.startUpload();
   let blocks = regions();
   const clips = [...document.querySelectorAll<HTMLVideoElement>('[data-clip]')];
   const names = new Set<string>();
   let showing = new Set<string>();
-  let id: string, record: Snapshot;
+  let id = '',
+    session = '',
+    record: Omit<Snapshot, 'visit' | 'consent'>;
   let last = 0,
     lastAction = 0,
     active = false,
@@ -41,15 +43,18 @@ export function startRecording(page: Route) {
     () => record,
     emit,
     () => foreground && active,
+    counts.watch,
   );
   function timestamp() {
     return Math.max(0, Math.min(DAY, Date.now() - record.started));
   }
   function create(now: number, continuation = false) {
-    const previous = continuation ? record.visit : undefined;
-    id = randomKey();
+    const previous = continuation ? session : undefined;
+    if (detail) {
+      id = randomKey();
+      session = visit(now, previous);
+    }
     record = {
-      consent: 1,
       started: now,
       seq: 0,
       active: 0,
@@ -57,7 +62,6 @@ export function startRecording(page: Route) {
       device: innerWidth < 640 ? 'mobile' : innerWidth < 1024 ? 'tablet' : 'desktop',
       page,
       source: previous ? 'internal' : source(),
-      visit: visit(now, previous),
       duration: 0,
       sections: {},
       events: [],
@@ -66,21 +70,24 @@ export function startRecording(page: Route) {
     names.clear();
     showing.clear();
     active = foreground;
+    if (active) counts.open(record);
     lastWrite = visibleDepth = 0;
     emit({ k: 'open', a: continuation ? 1 : 0 });
   }
   function persist() {
     clearTimeout(flushTimer);
-    if (!dirty || signal.aborted || choice() !== 'yes') return;
-    record.seq++;
+    if (!dirty || signal.aborted || choice() === 'no') return;
     lastWrite = Date.now();
+    counts.flush();
+    dirty = false;
+    if (!detail || choice() !== 'yes') return;
+    record.seq++;
     if (active) {
       const saved = JSON.parse(localStorage.getItem(VISIT) || 'null');
       if (!saved || lastAction >= saved.last)
-        localStorage.setItem(VISIT, JSON.stringify({ id: record.visit, last: lastAction }));
+        localStorage.setItem(VISIT, JSON.stringify({ id: session, last: lastAction }));
     }
-    upload(id, record);
-    dirty = false;
+    detail.upload(id, { ...record, consent: 1, visit: session });
   }
   function soon() {
     if (!flushTimer || Date.now() - changedAt > 800) {
@@ -93,8 +100,14 @@ export function startRecording(page: Route) {
     }
   }
   function emit(value: Omit<Trace, 't'>): Trace {
-    const e = { ...value, t: timestamp() };
+    const e = { ...value, t: detail ? timestamp() : 0 };
     if (signal.aborted) return e;
+    if (foreground) counts.event(e);
+    if (!detail) {
+      dirty = true;
+      if (['click', 'play', 'pause', 'finish', 'close'].includes(e.k)) soon();
+      return e;
+    }
     if (record.events.length >= 238) {
       record.events.push({ k: 'checkpoint', t: e.t });
       dirty = true;
@@ -114,6 +127,7 @@ export function startRecording(page: Route) {
       before = record.depth;
     if (d > before) {
       record.depth = d;
+      counts.progress(d);
       dirty = true;
     }
     // Separar los máximos de lectura del trayecto de vuelta. Conservar solo hitos.
@@ -187,6 +201,7 @@ export function startRecording(page: Route) {
     }
     const ms = Math.min(1500, Math.max(0, elapsed));
     record.active += ms;
+    counts.elapsed(ms);
     if (ms) dirty = true;
     checkDepth();
     sampleAreas(ms);
@@ -224,6 +239,7 @@ export function startRecording(page: Route) {
   function focus() {
     if (document.hidden || (foreground && active)) return;
     foreground = true;
+    counts.open(record);
     wake();
   }
   tick();
@@ -270,12 +286,13 @@ export function startRecording(page: Route) {
     const link = el.closest('a');
     const coord = (n: number, full: number) =>
       Math.max(0, Math.min(100, Math.round((50 * n) / full) * 2));
-    const coords = event.detail
-      ? {
-          a: coord(event.clientX, innerWidth),
-          b: coord(event.pageY, document.documentElement.scrollHeight),
-        }
-      : {};
+    const coords =
+      detail && event.detail
+        ? {
+            a: coord(event.clientX, innerWidth),
+            b: coord(event.pageY, document.documentElement.scrollHeight),
+          }
+        : {};
     emit({ k: 'click', i, ...coords, c: depth() });
     if (
       link &&
@@ -300,7 +317,7 @@ export function startRecording(page: Route) {
   });
   return () => {
     controller.abort();
-    stop();
+    stop?.();
     clearTimeout(flushTimer);
     clearInterval(timer);
   };

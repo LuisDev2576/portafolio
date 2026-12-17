@@ -1,81 +1,122 @@
-import { choice, blocked, decide, clearVisit, changes, HISTORY, PREF } from './preferences';
+import {
+  choice,
+  blocked,
+  decide,
+  clearVisit,
+  changes,
+  HISTORY,
+  PREF,
+  type Choice,
+} from './preferences';
 import { pageFor } from './model';
+import type { Counters } from './counts';
+
 export function privacy() {
-  const banner = document.querySelector<HTMLElement>('[data-choice]');
+  const notice = document.querySelector<HTMLElement>('.usage-notice');
   const modal = document.querySelector<HTMLDialogElement>('.privacy');
-  if (!banner || !modal) return;
+  if (!notice || !modal) return;
+  const line = notice.querySelector<HTMLElement>('[data-notice]')!;
   const pref = modal.querySelector<HTMLElement>('[data-preference]')!;
   const status = modal.querySelector<HTMLElement>('[data-feedback]')!;
   const forget = modal.querySelector<HTMLButtonElement>('[data-forget]')!;
+  const usage = modal.querySelector<HTMLInputElement>('[data-usage]')!;
+  const share = modal.querySelector<HTMLInputElement>('[data-share]')!;
   const page = pageFor(location.pathname);
-  let dispose: (() => void) | undefined;
+  let dispose: (() => void) | undefined, counts: Counters | undefined;
+  let mode: Choice | undefined;
   let current = 0;
+  let deleting = false;
+  let stopped = false;
   function refresh() {
-    const permission = choice();
-    const serial = ++current;
-    banner!.hidden = !page || permission !== 'unset';
-    pref.textContent = blocked()
-      ? 'Analítica desactivada por la señal de privacidad del navegador.'
-      : permission === 'yes'
-        ? 'Analítica activada en este navegador.'
-        : permission === 'no'
-          ? 'Analítica desactivada.'
-          : 'La analítica está desactivada hasta que la aceptes.';
-    modal!.querySelector<HTMLButtonElement>('[data-allow]')!.disabled = blocked();
+    const state = stopped || !page ? 'no' : choice();
+    const locked = blocked() || stopped;
+    notice!.hidden = !page;
+    line.textContent =
+      state === 'no'
+        ? 'Estadísticas desactivadas.'
+        : state === 'yes'
+          ? 'Se envían estadísticas y tu recorrido.'
+          : 'Se envían estadísticas de uso.';
+    pref.textContent = stopped
+      ? 'El navegador ha bloqueado el almacenamiento. La medición está desactivada.'
+      : blocked()
+        ? 'Estadísticas desactivadas por la señal de privacidad del navegador.'
+        : state === 'no'
+          ? 'Estadísticas desactivadas en este navegador.'
+          : state === 'yes'
+            ? 'Estadísticas y recorridos activados.'
+            : 'Solo se envían estadísticas generales.';
+    usage.checked = state !== 'no';
+    share.checked = state === 'yes';
+    usage.disabled = locked || deleting;
+    share.disabled = locked || deleting || !usage.checked;
     try {
-      forget.hidden = !localStorage.getItem(HISTORY) && permission !== 'yes';
+      forget.hidden = !localStorage.getItem(HISTORY) && state !== 'yes' && !deleting;
     } catch {
       forget.hidden = true;
     }
-    if (permission !== 'yes') {
-      dispose?.();
-      dispose = undefined;
+    if (mode === state) return;
+    mode = state;
+    const serial = ++current;
+    dispose?.();
+    dispose = undefined;
+    if (state !== 'yes') {
       try {
         clearVisit();
       } catch {
-        /* Almacenamiento bloqueado. */
+        /* El contenido sigue disponible con el almacenamiento bloqueado. */
       }
-    } else if (page && !dispose) {
-      void import('./record')
-        .then(({ startRecording }) => {
-          if (current === serial && choice() === 'yes' && !dispose) dispose = startRecording(page);
-        })
-        .catch(() => {
-          /* El contenido sigue disponible sin analítica. */
-        });
+    }
+    if (!page || state === 'no') {
+      counts?.stop();
+      counts = undefined;
+      return;
+    }
+    void Promise.all([
+      import('./record'),
+      import('./counts'),
+      state === 'yes' ? import('./uploader') : undefined,
+    ])
+      .then(([recorder, counter, detail]) => {
+        if (current !== serial || choice() !== state) return;
+        counts ??= counter.makeCounts(page);
+        dispose = recorder.startRecording(page, counts, detail);
+      })
+      .catch(() => {
+        /* La navegación funciona incluso si la analítica no se puede iniciar. */
+      });
+  }
+  function set(value: Choice) {
+    status.textContent = '';
+    if (!decide(value)) {
+      stopped = true;
+      refresh();
     }
   }
-  document.querySelectorAll<HTMLButtonElement>('[data-options]').forEach((b) => {
-    b.hidden = false;
-    b.addEventListener('click', () => {
-      status.textContent = '';
-      refresh();
-      modal.showModal();
-    });
+  notice.querySelector<HTMLButtonElement>('[data-options]')!.addEventListener('click', () => {
+    status.textContent = '';
+    refresh();
+    modal.showModal();
   });
   modal.querySelector('[data-dismiss]')!.addEventListener('click', () => modal.close());
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-allow],[data-refuse]')) {
-    button.addEventListener('click', () => {
-      if (decide(button.hasAttribute('data-allow') ? 'yes' : 'no')) modal.close();
-      else {
-        banner.hidden = true;
-        status.textContent = 'El navegador ha bloqueado el almacenamiento. No se medirá tu visita.';
-      }
-    });
-  }
+  usage.addEventListener('change', () => set(usage.checked ? 'general' : 'no'));
+  share.addEventListener('change', () => set(share.checked ? 'yes' : 'general'));
   forget.addEventListener('click', async () => {
-    if (!confirm('¿Borrar las visitas guardadas de este navegador y detener la medición?')) return;
-    decide('no');
+    if (!confirm('¿Borrar tus recorridos de este navegador y desactivar las estadísticas?')) return;
+    deleting = true;
+    set('no');
+    refresh();
     forget.disabled = true;
-    status.textContent = 'Borrando tus visitas…';
+    status.textContent = 'Borrando tus recorridos…';
     try {
       const { forget: remove } = await import('./uploader');
       await remove();
-      status.textContent = 'Tus visitas se han eliminado. La analítica está desactivada.';
+      status.textContent = 'Tus recorridos se han eliminado. Las estadísticas están desactivadas.';
     } catch {
       status.textContent =
         'La medición se detuvo. No se pudo confirmar todo el borrado. Vuelve a intentarlo con conexión.';
     } finally {
+      deleting = false;
       forget.disabled = false;
       refresh();
     }
@@ -86,6 +127,9 @@ export function privacy() {
   window.addEventListener(changes, refresh);
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) refresh();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
   });
   refresh();
 }

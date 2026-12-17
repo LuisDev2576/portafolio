@@ -11,7 +11,8 @@ import {
 } from '@firebase/auth';
 import { identity } from '../analytics/firebase';
 import { decide } from '../analytics/preferences';
-import type { View } from '../analytics/model';
+import type { View, DailyCounts } from '../analytics/model';
+import { loadCounts, pruneCounts } from './counts';
 import { Forbidden, loadViews, prune } from './data';
 import { Dashboard } from './dashboard';
 
@@ -83,6 +84,8 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [rows, setRows] = useState<View[]>([]);
+  const [totals, setTotals] = useState<DailyCounts>({});
+  const countsCache = useRef<DailyCounts>({});
   const [updated, setUpdated] = useState(0);
   const [cleanup, setCleanup] = useState('');
   const fetching = useRef(false),
@@ -92,6 +95,8 @@ function App() {
     epoch.current++;
     setAuthorized(undefined);
     setRows([]);
+    setTotals({});
+    countsCache.current = {};
     cache.current = [];
     setUpdated(0);
     setCleanup('');
@@ -107,15 +112,20 @@ function App() {
     setLoading(true);
     setError('');
     try {
-      const next = await loadViews(user, full ? [] : cache.current);
+      const [next, counts] = await Promise.all([
+        loadViews(user, full ? [] : cache.current),
+        loadCounts(user, full ? {} : countsCache.current),
+      ]);
       if (id !== epoch.current || user !== (await identity('admin')).currentUser) return;
       setAuthorized(user);
       cache.current = next;
       setRows(next);
+      countsCache.current = counts;
+      setTotals(counts);
       setUpdated(Date.now());
       if (initial) {
         decide('no');
-        void prune(user).catch(() => {
+        void Promise.all([prune(user), pruneCounts(user)]).catch(() => {
           if (id === epoch.current)
             setCleanup(
               'Quedó pendiente la limpieza de registros antiguos. Vuelve a abrir el panel para reintentar.',
@@ -203,6 +213,7 @@ function App() {
       {authorized ? (
         <Dashboard
           rows={rows}
+          totals={totals}
           updated={updated}
           error={error || cleanup}
           trigger={

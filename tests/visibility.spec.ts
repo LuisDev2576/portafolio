@@ -4,48 +4,81 @@ import { cv } from '../src/data/cv';
 import { combinedDuration, filmStats, filmMoment, visitsOf, mergeParts } from '../src/admin/stats';
 import type { View } from '../src/analytics/model';
 
-test('el permiso es opcional y las páginas no contactan con la base antes de aceptar', async ({
+test.beforeEach(async ({ context }) => {
+  // También se ejecuta contra Hosting. Verificar la petición sin sumar visitas de prueba.
+  await context.route(/\/totals\/.*\.json/, (route) =>
+    route.fulfill({
+      status: 204,
+      headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PATCH' },
+    }),
+  );
+});
+test('sin pregunta de entrada, el aviso de pie de página permite detener los totales sin crear una identidad', async ({
   page,
 }) => {
-  const requests: string[] = [];
+  const requests: string[] = [],
+    uploads: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (
-      /firebaseio|googleapis\.com|firebasedatabase|:914[78]|\/__\/firebase/.test(u.origin + u.pathname)
-    )
+    if (u.pathname.startsWith('/totals/') && r.method() === 'PATCH') uploads.push(r.postData()!);
+    else if (/identitytoolkit|\/views\/|:9147|\/__\/firebase/.test(u.origin + u.pathname))
       requests.push(u.hostname);
   });
-  await page.goto('/');
-  await expect(page.locator('[data-choice]')).toBeVisible();
+  await page.goto('/?prueba=texto-que-no-debe-enviarse');
+  await expect(page.locator('[data-choice],dialog[open],.masthead [data-options]')).toHaveCount(0);
+  await expect(page.locator('.footer [data-notice]')).toHaveText('Se envían estadísticas de uso.');
+  await expect.poll(() => uploads.length).toBeGreaterThan(0);
+  expect(uploads[0]).toContain('opens/');
+  expect(uploads.join()).not.toMatch(
+    /texto-que-no-debe-enviarse|uid|visit|events|consent|started|updated/,
+  );
   expect(
-    await page.evaluate(() => Object.keys(localStorage).filter((k) => /^(firebase|lm\.)/.test(k))),
+    await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]),
   ).toEqual([]);
-  await page.locator('[data-choice] [data-options]').click();
-  await expect(page.locator('.privacy')).toBeVisible();
-  await page.locator('.privacy [data-refuse]').click();
-  await expect(page.locator('[data-choice]')).toBeHidden();
+  await page.locator('.footer [data-options]').click();
+  await expect(page.locator('[data-usage]')).toBeChecked();
+  await expect(page.locator('[data-share]')).not.toBeChecked();
+  await page.locator('[data-usage]').uncheck();
+  await expect(page.locator('[data-share]')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  const before = uploads.length;
   await page.locator('.tile-body').first().click();
   await page.locator('[data-try]').click();
+  await expect(page.locator('.footer [data-notice]')).toContainText('desactivadas');
   await page.locator('.footer [data-options]').click();
-  await expect(page.locator('[data-preference]')).toContainText('desactivada');
+  await expect(page.locator('[data-usage]')).not.toBeChecked();
+  expect(uploads).toHaveLength(before);
   expect(requests).toEqual([]);
-  expect(
-    await page.evaluate(() => Object.keys(localStorage).filter((k) => /^(firebase|lm\.)/.test(k))),
-  ).toEqual(['lm.metrics.v1']);
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['lm.metrics.v1']);
 });
-test('la señal global de privacidad evita la medición incluso con una decisión previa', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('lm.metrics.v1', JSON.stringify({ value: 'yes', at: Date.now() }));
-    Object.defineProperty(navigator, 'globalPrivacyControl', { value: true });
+for (const mode of ['GPC', 'DNT', 'rechazo anterior']) {
+  test('se respeta la preferencia de privacidad · ' + mode, async ({ page }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => {
+      if (/firebaseio|googleapis\.com|firebasedatabase|:914[78]|\/__\/firebase/.test(r.url()))
+        calls.push(new URL(r.url()).hostname);
+    });
+    await page.addInitScript((mode) => {
+      const prior = mode === 'rechazo anterior';
+      localStorage.setItem(
+        'lm.metrics.v1',
+        JSON.stringify({ value: prior ? 'no' : 'yes', at: Date.now() - (prior ? 40 * 86400000 : 0) }),
+      );
+      if (!prior)
+        Object.defineProperty(navigator, mode === 'GPC' ? 'globalPrivacyControl' : 'doNotTrack', {
+          value: mode === 'GPC' ? true : '1',
+        });
+    }, mode);
+    await page.goto('/perfil/');
+    await expect(page.locator('.footer [data-notice]')).toHaveText('Estadísticas desactivadas.');
+    await page.locator('.footer [data-options]').click();
+    await expect(page.locator('[data-usage]')).not.toBeChecked();
+    if (mode !== 'rechazo anterior') await expect(page.locator('[data-usage]')).toBeDisabled();
+    await expect(page.locator('[data-share]')).toBeDisabled();
+    expect(await page.evaluate(() => localStorage.getItem('lm.visit.v1'))).toBeNull();
+    expect(calls).toEqual([]);
   });
-  await page.goto('/perfil/');
-  await expect(page.locator('[data-choice]')).toBeHidden();
-  await page.locator('.footer [data-options]').click();
-  await expect(page.locator('.privacy [data-allow]')).toBeDisabled();
-  expect(await page.evaluate(() => localStorage.getItem('lm.visit.v1'))).toBeNull();
-});
+}
 test('el lector muestra ambas páginas del PDF, texto adaptable y descarga', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

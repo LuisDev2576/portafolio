@@ -68,6 +68,18 @@ Si falta `public/assets/CV_Luis_Martinez.pdf`, al iniciar el desarrollo o compil
 
 Abre el [panel de administración](https://luisdev2576.web.app/admin/) con la cuenta de Google autorizada. «Explorar ejemplo» permite recorrer los informes con datos simulados en memoria, separados de la actividad real. Al entrar como administrador se desactiva la medición de este navegador.
 
+### Estadísticas generales
+
+En el pie de página se indica si se envían estadísticas. No hay un aviso de entrada. La opción «Privacidad» permite desactivar la medición. Se respetan Global Privacy Control, Do Not Track y los rechazos de la versión anterior. La desactivación se conserva hasta que se cambie la opción o se borren los datos locales.
+
+De forma predeterminada se suman contadores por día de Bogotá y página. Incluyen aperturas, categoría de procedencia, tipo de dispositivo, tiempo activo, clics por categoría, solicitudes del PDF, uso de demos, secciones, profundidad y reproducción por décimas del video. Recargar suma otra apertura. El informe general no deduplica personas ni crea una identidad de Firebase o una línea de tiempo.
+
+Cada suma lleva una clave aleatoria independiente que evita sobrescribir otras contribuciones y no se reutiliza. Las reglas de `/totals` solo aceptan números enteros acotados en los contadores previstos para el día actual. Los navegadores públicos no pueden leer, borrar ni modificar aportes existentes. El panel consolida estos contadores en lotes atómicos y elimina los días vencidos al entrar. Los totales no permiten localizar ni retirar aportes de una persona. Como en otras mediciones desde el navegador, las solicitudes bloqueadas y el tráfico artificial pueden afectar las cifras.
+
+### Recorridos compartidos
+
+La opción «Compartir mi recorrido» se activa explícitamente desde «Privacidad» y dura 30 días. Una autorización anterior sigue vigente hasta su vencimiento. Los recorridos permiten consultar los siguientes informes. Sus cifras se solapan con las estadísticas generales.
+
 | Informe | Qué permite consultar |
 | --- | --- |
 | Resumen | Navegadores únicos y recurrentes, sesiones, procedencia, actividad reciente, lectura del CV y solicitudes del PDF. |
@@ -76,9 +88,9 @@ Abre el [panel de administración](https://luisdev2576.web.app/admin/) con la cu
 | Videos | Segundos reproducidos, cobertura sin repeticiones, saltos y última posición. Selecciona un segundo para ver el video o abrir las sesiones que lo reprodujeron o salieron en ese punto. |
 | Recorridos | Línea de tiempo con pausas y controles de reproducción, filtros y exportación de sesiones en CSV o de cada recorrido en JSON. |
 
-Solo se inicia el registro después de aceptar. Una señal Global Privacy Control impide activarlo. Desde «Privacidad» se puede rechazar la medición o borrar los registros asociados al navegador mientras conserve sus datos locales. Las páginas públicas siguen funcionando sin analítica.
+Desde «Privacidad» se puede detener el envío de recorridos o borrar los registros asociados al navegador mientras conserve sus datos locales. Las páginas públicas siguen funcionando sin analítica.
 
-- Cada navegador que acepta usa una identidad anónima de Firebase. Un mismo visitante puede usar varios navegadores o compartir uno. La analítica no almacena IP, URL de procedencia, parámetros de consulta, texto escrito ni capturas del visitante.
+- Solo para compartir recorridos se usa una identidad anónima de Firebase. Un mismo visitante puede usar varios navegadores o compartir uno. Los informes no almacenan IP, URL de procedencia, parámetros de consulta, texto escrito ni capturas del visitante.
 - Una sesión cambia tras 30 minutos sin actividad. El tiempo deja de sumar si la página se oculta o pasan 60 segundos sin interacción, salvo durante la reproducción visible de la película. La sección debe permanecer visible en al menos un 35 % durante un segundo acumulado. Los tiempos de secciones simultáneas se pueden solapar.
 - El recorrido se reconstruye a partir de eventos y posiciones aproximadas sobre imágenes de referencia del sitio. Una exposición no demuestra lectura. El clic de descarga tampoco permite observar lo que ocurre en el PDF una vez descargado.
 - La retención de video distingue el tiempo real de reproducción y los tramos únicos. Los avances automáticos se miden por separado. La última posición registrada de un video incompleto sirve como indicio de salida. Se desconoce su motivo.

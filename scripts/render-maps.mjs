@@ -30,12 +30,17 @@ try {
       colorScheme: 'light',
       reducedMotion: 'reduce',
     });
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }),
-    );
-    await page.route('**/*', (route) =>
-      new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
-    );
+    // Mostrar el pie predeterminado sin enviar estadísticas al generar las imágenes.
+    await page.route('**/*', (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin) return route.continue();
+      if (url.origin === 'http://127.0.0.1:9148' && url.pathname.startsWith('/totals/'))
+        return route.fulfill({
+          status: 204,
+          headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'PATCH' },
+        });
+      return route.abort();
+    });
     for (const [id, path] of pages) {
       await page.goto(origin + path);
       if (id === 'cv') {

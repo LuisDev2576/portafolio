@@ -15,7 +15,8 @@ import {
   ChevronRight,
   ChartNoAxesCombined,
 } from 'lucide-preact';
-import { devices, labels, type Route, type View } from '../analytics/model';
+import { devices, labels, type Route, type View, type DailyCounts } from '../analytics/model';
+import { General } from './general';
 import { byDay, clock, time, visitsOf, fullDate, routeOf, mergeParts, type Visit } from './stats';
 import { Content, Projects, routes } from './content';
 import { Header, Rows } from './ui';
@@ -72,8 +73,15 @@ function download(visits: Visit[], demo: boolean) {
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-type Props = { rows: View[]; updated: number; error: string; trigger: ComponentChildren };
-export function Dashboard({ rows, updated, error, trigger }: Props) {
+type Props = {
+  rows: View[];
+  totals: DailyCounts;
+  updated: number;
+  error: string;
+  trigger: ComponentChildren;
+};
+export function Dashboard({ rows, totals, updated, error, trigger }: Props) {
+  const [browse, setBrowse] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
   const [days, setDays] = useState(7),
     [device, setDevice] = useState('all');
@@ -84,6 +92,7 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
   const [needle, search] = useState(''),
     [limit, setLimit] = useState(15);
   const [demo, simulate] = useState<View[]>();
+  const general = !demo && !browse;
   const shown = useMemo(() => demo || mergeParts(rows), [demo, rows]);
   const views = useMemo(
     () =>
@@ -163,24 +172,26 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
           </div>
         </div>
         <div class="filters">
-          <select
-            value={device}
-            onChange={(e) => setDevice(e.currentTarget.value)}
-            aria-label="Dispositivo"
-          >
-            <option value="all">Todos los dispositivos</option>
-            {Object.entries(devices).map(([key, val]) => (
-              <option key={key} value={key}>
-                {val}
-              </option>
-            ))}
-          </select>
+          {!general && (
+            <select
+              value={device}
+              onChange={(e) => setDevice(e.currentTarget.value)}
+              aria-label="Dispositivo"
+            >
+              <option value="all">Todos los dispositivos</option>
+              {Object.entries(devices).map(([key, val]) => (
+                <option key={key} value={key}>
+                  {val}
+                </option>
+              ))}
+            </select>
+          )}
           <select
             value={days}
             aria-label="Período"
             onChange={(e) => setDays(Number(e.currentTarget.value))}
           >
-            <option value="1">Últimas 24 horas</option>
+            <option value="1">{general ? 'Hoy' : 'Últimas 24 horas'}</option>
             <option value="7">Últimos 7 días</option>
             <option value="30">Últimos 30 días</option>
           </select>
@@ -199,124 +210,143 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
           </button>
         </div>
       )}
-      <nav class="dash-nav" aria-label="Informes">
-        {tabs.map(([k, label, Icon]) => (
-          <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => move(k)}>
-            <Icon size={17} />
-            {label}
+      {!demo && (
+        <div class="map-tabs scope-tabs" role="group" aria-label="Datos del panel">
+          <button aria-pressed={general} onClick={() => setBrowse(false)}>
+            Estadísticas generales
           </button>
-        ))}
-      </nav>
-      {empty && tab === 'overview' && (
-        <div class="card onboarding">
-          <span>
-            <ChartNoAxesCombined size={30} />
-          </span>
-          <div>
-            <h2>El panel está listo para la primera visita.</h2>
-            <p>
-              Aquí aparecerán los recorridos de quienes acepten la medición. La actividad del panel
-              queda excluida.
+          <button aria-pressed={browse} onClick={() => setBrowse(true)}>
+            Recorridos compartidos
+          </button>
+        </div>
+      )}
+      {general ? (
+        <General counts={totals} days={days} updated={updated} example={toggleDemo} />
+      ) : (
+        <>
+          {!demo && (
+            <p class="shared-note">
+              Solo aparecen las visitas de quienes activaron «Compartir mi recorrido». Evita sumar estas
+              cifras a las estadísticas generales porque pueden incluir las mismas visitas.
             </p>
-          </div>
-          <button class="primary" onClick={toggleDemo}>
-            Explorar ejemplo <ChevronRight size={17} />
-          </button>
-        </div>
-      )}
-      {!empty && views.length === 0 && (
-        <div class="test-banner">
-          <p>No hay visitas para estos filtros.</p>
-          <button
-            class="text"
-            onClick={() => {
-              setDays(30);
-              setDevice('all');
-            }}
-          >
-            Ver los últimos 30 días
-          </button>
-        </div>
-      )}
-      {tab === 'overview' && <Overview {...shared} days={days} all={() => journeys()} />}
-      {tab === 'projects' && (
-        <Projects
-          {...shared}
-          open={(r) => {
-            setRoute(r);
-            move('content');
-          }}
-        />
-      )}
-      {tab === 'content' && (
-        <Content views={views} route={route} select={setRoute} journeys={journeys} />
-      )}
-      {tab === 'videos' && <Videos {...shared} />}
-      {tab === 'journeys' && (
-        <section class="card journeys">
-          <Header
-            title="Recorridos"
-            note={
-              matching.length +
-              ' sesiones · ' +
-              time(matching.reduce((n, v) => n + v.active, 0)) +
-              ' de actividad'
-            }
-          >
-            <button
-              class="outline"
-              disabled={!matching.length}
-              onClick={() => download(matching, !!demo)}
-            >
-              <FileDown size={16} /> Exportar CSV
-            </button>
-          </Header>
-          <div class="searchbar">
-            <label>
-              <Search size={17} />
-              <input
-                type="search"
-                aria-label="Buscar recorrido"
-                placeholder="Visitante o página"
-                value={needle}
-                onInput={(e) => {
-                  search(e.currentTarget.value);
-                  setLimit(15);
-                }}
-              />
-            </label>
-            <select
-              aria-label="Página visitada"
-              value={filter}
-              onChange={(e) => setFilter(e.currentTarget.value)}
-            >
-              <option value="all">Todas las páginas</option>
-              {routes.map((r) => (
-                <option key={r} value={r}>
-                  {labels[r]}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Acción"
-              value={action}
-              onChange={(e) => setAction(e.currentTarget.value)}
-            >
-              <option value="all">Cualquier acción</option>
-              <option value="video">Vieron video</option>
-              <option value="demo">Usaron una demo</option>
-              <option value="cv">Solicitaron el PDF</option>
-              <option value="read">Abrieron el CV</option>
-              <option value="exit">Una sola página</option>
-            </select>
-          </div>
-          <Rows {...shared} visits={matching.slice(0, limit)} />
-          {limit < matching.length && (
-            <button class="outline more" onClick={() => setLimit(limit + 15)}>
-              Ver más recorridos
-            </button>
           )}
-        </section>
+          <nav class="dash-nav" aria-label="Informes">
+            {tabs.map(([k, label, Icon]) => (
+              <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => move(k)}>
+                <Icon size={17} />
+                {label}
+              </button>
+            ))}
+          </nav>
+          {empty && tab === 'overview' && (
+            <div class="card onboarding">
+              <span>
+                <ChartNoAxesCombined size={30} />
+              </span>
+              <div>
+                <h2>Aún no hay recorridos compartidos.</h2>
+                <p>Aquí aparecerán las visitas con la opción de compartir el recorrido activada.</p>
+              </div>
+              <button class="primary" onClick={toggleDemo}>
+                Explorar ejemplo <ChevronRight size={17} />
+              </button>
+            </div>
+          )}
+          {!empty && views.length === 0 && (
+            <div class="test-banner">
+              <p>No hay visitas para estos filtros.</p>
+              <button
+                class="text"
+                onClick={() => {
+                  setDays(30);
+                  setDevice('all');
+                }}
+              >
+                Ver los últimos 30 días
+              </button>
+            </div>
+          )}
+          {tab === 'overview' && <Overview {...shared} days={days} all={() => journeys()} />}
+          {tab === 'projects' && (
+            <Projects
+              {...shared}
+              open={(r) => {
+                setRoute(r);
+                move('content');
+              }}
+            />
+          )}
+          {tab === 'content' && (
+            <Content views={views} route={route} select={setRoute} journeys={journeys} />
+          )}
+          {tab === 'videos' && <Videos {...shared} />}
+          {tab === 'journeys' && (
+            <section class="card journeys">
+              <Header
+                title="Recorridos"
+                note={
+                  matching.length +
+                  ' sesiones · ' +
+                  time(matching.reduce((n, v) => n + v.active, 0)) +
+                  ' de actividad'
+                }
+              >
+                <button
+                  class="outline"
+                  disabled={!matching.length}
+                  onClick={() => download(matching, !!demo)}
+                >
+                  <FileDown size={16} /> Exportar CSV
+                </button>
+              </Header>
+              <div class="searchbar">
+                <label>
+                  <Search size={17} />
+                  <input
+                    type="search"
+                    aria-label="Buscar recorrido"
+                    placeholder="Visitante o página"
+                    value={needle}
+                    onInput={(e) => {
+                      search(e.currentTarget.value);
+                      setLimit(15);
+                    }}
+                  />
+                </label>
+                <select
+                  aria-label="Página visitada"
+                  value={filter}
+                  onChange={(e) => setFilter(e.currentTarget.value)}
+                >
+                  <option value="all">Todas las páginas</option>
+                  {routes.map((r) => (
+                    <option key={r} value={r}>
+                      {labels[r]}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Acción"
+                  value={action}
+                  onChange={(e) => setAction(e.currentTarget.value)}
+                >
+                  <option value="all">Cualquier acción</option>
+                  <option value="video">Vieron video</option>
+                  <option value="demo">Usaron una demo</option>
+                  <option value="cv">Solicitaron el PDF</option>
+                  <option value="read">Abrieron el CV</option>
+                  <option value="exit">Una sola página</option>
+                </select>
+              </div>
+              <Rows {...shared} visits={matching.slice(0, limit)} />
+              {limit < matching.length && (
+                <button class="outline more" onClick={() => setLimit(limit + 15)}>
+                  Ver más recorridos
+                </button>
+              )}
+            </section>
+          )}
+        </>
       )}
       <footer class="dash-foot">
         <details>
@@ -324,11 +354,12 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
             <CircleHelp size={15} /> Cómo se mide
           </summary>
           <p>
-            Se cuentan navegadores con consentimiento. Una persona puede usar varios o compartir uno.
-            Una sesión agrupa páginas del mismo navegador y se renueva tras 30 minutos sin actividad. Se
-            suman tiempos por página mientras está en primer plano y hay actividad en los últimos 60
-            segundos o un video visible en reproducción. Una pestaña abierta sin interacción deja de
-            sumar.
+            Cada apertura de una página suma una vista en las estadísticas generales. Se agrupan por día
+            en hora de Bogotá. Solo los recorridos compartidos permiten distinguir navegadores. Una
+            persona puede usar varios o compartir uno. Una sesión agrupa páginas del mismo navegador y
+            se renueva tras 30 minutos sin actividad. Se suman tiempos por página mientras está en
+            primer plano y hay actividad en los últimos 60 segundos o un video visible en reproducción.
+            Una pestaña abierta sin interacción deja de sumar.
           </p>
           <p>
             La profundidad es el punto más bajo visible, incluido el primer pantallazo. La vista previa
@@ -341,7 +372,7 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
             limpian al entrar. La medición de este navegador se desactiva al acceder como administrador.
           </p>
         </details>
-        {!demo && (!empty || tab !== 'overview') && (
+        {!general && !demo && (!empty || tab !== 'overview') && (
           <button class="text" onClick={toggleDemo}>
             <TestTubeDiagonal size={15} /> Explorar ejemplo
           </button>

@@ -4,9 +4,10 @@ import { visible } from './targets';
 type Emit = (e: Omit<Trace, 't'>) => Trace;
 export function monitorFilm(
   signal: AbortSignal,
-  view: () => Snapshot,
+  view: () => Pick<Snapshot, 'duration'>,
   emit: Emit,
   foreground: () => boolean,
+  onWatch: (start: number, end: number, ms: number, duration: number) => void,
 ) {
   const film = document.querySelector<HTMLVideoElement>('[data-player] video');
   let playing = false,
@@ -44,8 +45,9 @@ export function monitorFilm(
         span.t = Math.max(0, span.t - Math.round(Math.min(elapsed, delta / film.playbackRate)));
       }
       span.b = current;
-      span.c =
-        (span.c || 0) + Math.max(0, Math.round(Math.min(elapsed + 45, delta / film.playbackRate)));
+      const watched = Math.max(0, Math.round(Math.min(elapsed + 45, delta / film.playbackRate)));
+      span.c = (span.c || 0) + watched;
+      onWatch(position, current, watched, view().duration);
       lastSeen = current;
     } else if (
       !inView ||

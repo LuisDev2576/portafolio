@@ -7,9 +7,8 @@ import {
   type Auth,
 } from '@firebase/auth';
 
-const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-const projectId = local ? 'demo-portafolio' : 'luisdev2576';
-const database = local ? 'http://127.0.0.1:9148' : 'https://luisdev2576-default-rtdb.firebaseio.com';
+import { databaseURL, local, projectId } from './database';
+export { safeRequest } from './database';
 const clients = new Map<string, Promise<Auth>>();
 
 async function setup(name: 'visitor' | 'admin') {
@@ -45,15 +44,5 @@ export function identity(name: 'visitor' | 'admin') {
 
 export function endpoint(token: string, id = '', params: Record<string, string> = {}) {
   if (id && !/^[a-f0-9]{32}$/.test(id)) throw Error('Identificador de vista no válido.');
-  const url = new URL('/views' + (id ? '/' + id : '') + '.json', database);
-  if (local) url.searchParams.set('ns', projectId + '-default-rtdb');
-  url.searchParams.set('auth', token);
-  for (const [key, val] of Object.entries(params)) url.searchParams.set(key, val);
-  return url;
+  return databaseURL('views' + (id ? '/' + id : ''), { auth: token, ...params });
 }
-export const safeRequest: RequestInit = {
-  credentials: 'omit',
-  cache: 'no-store',
-  redirect: 'error',
-  referrerPolicy: 'no-referrer',
-};

@@ -82,6 +82,20 @@
           ".validate": false
         }
       }
+    },
+    "totals": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && root.child('access/owner').isString() && auth.token.email == root.child('access/owner').val()",
+      "$day": {
+        ".write": "(!newData.exists() && auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && root.child('access/owner').isString() && auth.token.email == root.child('access/owner').val())",
+        "$page": {
+          "$metric": {
+            "$slot": {
+              ".write": "(auth == null && $day == ('d' + ((now - 18000000 - ((now - 18000000) % 86400000)) / 86400000)) && $page.matches(/^(home|profile|list|cv|aurea-studio|idoc|casa-sonada|dia-a-dia|funnycat)$/) && $metric.matches(/^(opens|device-(desktop|mobile|tablet)|source-(github|linkedin|search|social|other|direct|internal)|active|clicks|pdf|plays|watched|finished|demo|reach-(25|50|75|90|100)|seen-(intro|featured|more|list|bio|work|lives|play|wm|sublime|practice|portfolio|film|gallery|summary|demo|implementation|stack|links|ai|footer|reader-[12]|cv-(overview|tv|skills|ai|lives|wm|sublime)|card-(idoc|aurea-studio|casa-sonada|dia-a-dia|funnycat)|slide-([1-9]|1[0-9]))|video-[0-9]|action-(github|linkedin|external|read|gallery|share|model|navigation|video|demo|other))$/) && $slot.matches(/^[a-f0-9]{32}$/) && !data.exists() && newData.exists()) || ((auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && root.child('access/owner').isString() && auth.token.email == root.child('access/owner').val()) && (($slot == 'sum' && newData.isNumber() && (!data.exists() || newData.val() > data.val())) || ($slot != 'sum' && data.exists() && !newData.exists())))",
+              ".validate": "newData.isNumber() && newData.getPriority() == null && newData.val() % 1 == 0 && newData.val() > 0 && ($slot == 'sum' || newData.val() <= (($metric == 'active' || $metric == 'watched') ? 30 : (($metric == 'clicks' || $metric == 'pdf' || $metric.beginsWith('action-')) ? 20 : 1)))"
+            }
+          }
+        }
+      }
     }
   }
 }
