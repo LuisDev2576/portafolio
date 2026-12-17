@@ -16,6 +16,9 @@ export function choice(): Choice {
   try {
     if (blocked()) return 'no';
     const stored = JSON.parse(localStorage.getItem(PREF) || 'null');
+    // Los visitantes nuevos activan ambos informes. Las preferencias guardadas
+    // (incluidos los rechazos anteriores) conservan su alcance.
+    if (!stored) return 'yes';
     // Una negativa previa sigue vigente. Caducar un permiso nunca habilita un recorrido.
     if (stored?.value === 'no') return 'no';
     if (stored?.value === 'yes' && stored.at > Date.now() - RETENTION && stored.at <= Date.now())

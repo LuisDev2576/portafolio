@@ -8,13 +8,13 @@ Sitio personal de desarrollo de software. Astro genera una página HTML por proy
 
 ## Qué se puede probar
 
-| Proyecto | Experiencia |
-| --- | --- |
-| [Casa soñada](https://luisdev2576.web.app/proyectos/casa-sonada/) | Video de Dream House, galería de día y de noche, seis sistemas y una maqueta 3D que se puede girar. |
-| [Áurea Studio](https://luisdev2576.web.app/proyectos/aurea-studio/) | Video del diseño de una pulsera en 3D hasta su foto de producto, capturas del editor y una comparación de tres acabados. |
-| [iDOC](https://luisdev2576.web.app/proyectos/idoc/) | Video de la búsqueda del acta 17 en una bodega 3D y demo interactiva para ubicar cajas de archivo. |
-| [Funny Cat](https://luisdev2576.web.app/proyectos/funnycat/) | Catálogo de muebles para gatos. Elige entre tres modelos y diez telas para ver el producto y una vista previa del mensaje de WhatsApp. |
-| [Día a día](https://luisdev2576.web.app/proyectos/dia-a-dia/) | Capturas de la aplicación Android en teléfono y tableta con datos de ejemplo. La demo web permite marcar hábitos, filtrar por grupo y consultar el avance semanal. |
+| Proyecto                                                            | Experiencia                                                                                                                                                        |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Casa soñada](https://luisdev2576.web.app/proyectos/casa-sonada/)   | Video de Dream House, galería de día y de noche, seis sistemas y una maqueta 3D que se puede girar.                                                                |
+| [Áurea Studio](https://luisdev2576.web.app/proyectos/aurea-studio/) | Video del diseño de una pulsera en 3D hasta su foto de producto, capturas del editor y una comparación de tres acabados.                                           |
+| [iDOC](https://luisdev2576.web.app/proyectos/idoc/)                 | Video de la búsqueda del acta 17 en una bodega 3D y demo interactiva para ubicar cajas de archivo.                                                                 |
+| [Funny Cat](https://luisdev2576.web.app/proyectos/funnycat/)        | Catálogo de muebles para gatos. Elige entre tres modelos y diez telas para ver el producto y una vista previa del mensaje de WhatsApp.                             |
+| [Día a día](https://luisdev2576.web.app/proyectos/dia-a-dia/)       | Capturas de la aplicación Android en teléfono y tableta con datos de ejemplo. La demo web permite marcar hábitos, filtrar por grupo y consultar el avance semanal. |
 
 El repositorio contiene el código del portafolio y los recursos preparados para su presentación pública. Las demostraciones se ejecutan localmente y se reinician al recargar la página.
 
@@ -72,21 +72,23 @@ Abre el [panel de administración](https://luisdev2576.web.app/admin/) con la cu
 
 En el pie de página se indica si se envían estadísticas. No hay un aviso de entrada. La opción «Privacidad» permite desactivar la medición. Se respetan Global Privacy Control, Do Not Track y los rechazos de la versión anterior. La desactivación se conserva hasta que se cambie la opción o se borren los datos locales.
 
-De forma predeterminada se suman contadores por día de Bogotá y página. Incluyen aperturas, categoría de procedencia, tipo de dispositivo, tiempo activo, clics por categoría, solicitudes del PDF, uso de demos, secciones, profundidad y reproducción por décimas del video. Recargar suma otra apertura. El informe general no deduplica personas ni crea una identidad de Firebase o una línea de tiempo.
+Para visitantes nuevos, ambas opciones están activas de forma predeterminada. En «Privacidad» pueden desactivar las estadísticas generales y compartir el recorrido por separado. Se respetan Global Privacy Control, Do Not Track, las preferencias guardadas y los rechazos de la versión anterior. Recorridos previamente autorizados conservan su vencimiento de 30 días.
+
+Las estadísticas generales se suman por día de Bogotá y página. Incluyen aperturas, categoría de procedencia, tipo de dispositivo, tiempo activo, clics por categoría, solicitudes del PDF, uso de demos, secciones, profundidad y reproducción por décimas del video. Recargar suma otra apertura. No deduplican personas.
 
 Cada suma lleva una clave aleatoria independiente que evita sobrescribir otras contribuciones y no se reutiliza. Las reglas de `/totals` solo aceptan números enteros acotados en los contadores previstos para el día actual. Los navegadores públicos no pueden leer, borrar ni modificar aportes existentes. El panel consolida estos contadores en lotes atómicos y elimina los días vencidos al entrar. Los totales no permiten localizar ni retirar aportes de una persona. Como en otras mediciones desde el navegador, las solicitudes bloqueadas y el tráfico artificial pueden afectar las cifras.
 
 ### Recorridos compartidos
 
-La opción «Compartir mi recorrido» se activa explícitamente desde «Privacidad» y dura 30 días. Una autorización anterior sigue vigente hasta su vencimiento. Los recorridos permiten consultar los siguientes informes. Sus cifras se solapan con las estadísticas generales.
+La opción «Compartir mi recorrido» permite consultar los siguientes informes. La autorización dura 30 días. Sus cifras se solapan con las estadísticas generales.
 
-| Informe | Qué permite consultar |
-| --- | --- |
-| Resumen | Navegadores únicos y recurrentes, sesiones, procedencia, actividad reciente, lectura del CV y solicitudes del PDF. |
-| Proyectos | Aperturas, tiempo activo, profundidad, demos y paso de cada tarjeta a su ficha. |
-| Interacción | Exposición por sección, imágenes, zonas de clic por dispositivo y desplazamiento. |
-| Videos | Segundos reproducidos, cobertura sin repeticiones, saltos y última posición. Selecciona un segundo para ver el video o abrir las sesiones que lo reprodujeron o salieron en ese punto. |
-| Recorridos | Línea de tiempo con pausas y controles de reproducción, filtros y exportación de sesiones en CSV o de cada recorrido en JSON. |
+| Informe     | Qué permite consultar                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resumen     | Navegadores únicos y recurrentes, sesiones, procedencia, actividad reciente, lectura del CV y solicitudes del PDF.                                                                     |
+| Proyectos   | Aperturas, tiempo activo, profundidad, demos y paso de cada tarjeta a su ficha.                                                                                                        |
+| Interacción | Exposición por sección, imágenes, zonas de clic por dispositivo y desplazamiento.                                                                                                      |
+| Videos      | Segundos reproducidos, cobertura sin repeticiones, saltos y última posición. Selecciona un segundo para ver el video o abrir las sesiones que lo reprodujeron o salieron en ese punto. |
+| Recorridos  | Línea de tiempo con pausas y controles de reproducción, filtros y exportación de sesiones en CSV o de cada recorrido en JSON.                                                          |
 
 Desde «Privacidad» se puede detener el envío de recorridos o borrar los registros asociados al navegador mientras conserve sus datos locales. Las páginas públicas siguen funcionando sin analítica.
 

@@ -13,7 +13,7 @@ test.beforeEach(async ({ context }) => {
     }),
   );
 });
-test('sin pregunta de entrada, el aviso de pie de página permite detener los totales sin crear una identidad', async ({
+test('ambas opciones empiezan activas, sin pregunta, y pueden desactivarse desde el pie', async ({
   page,
 }) => {
   const requests: string[] = [],
@@ -26,30 +26,36 @@ test('sin pregunta de entrada, el aviso de pie de página permite detener los to
   });
   await page.goto('/?prueba=texto-que-no-debe-enviarse');
   await expect(page.locator('[data-choice],dialog[open],.masthead [data-options]')).toHaveCount(0);
-  await expect(page.locator('.footer [data-notice]')).toHaveText('Se envían estadísticas de uso.');
+  await expect(page.locator('.footer [data-notice]')).toHaveText(
+    'Se envían estadísticas y tu recorrido.',
+  );
   await expect.poll(() => uploads.length).toBeGreaterThan(0);
+  await expect.poll(() => requests.some((host) => host === '127.0.0.1')).toBe(true);
   expect(uploads[0]).toContain('opens/');
   expect(uploads.join()).not.toMatch(
     /texto-que-no-debe-enviarse|uid|visit|events|consent|started|updated/,
   );
   expect(
     await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]),
-  ).toEqual([]);
+  ).toContain('lm.visit.v1');
   await page.locator('.footer [data-options]').click();
   await expect(page.locator('[data-usage]')).toBeChecked();
-  await expect(page.locator('[data-share]')).not.toBeChecked();
+  await expect(page.locator('[data-share]')).toBeChecked();
   await page.locator('[data-usage]').uncheck();
+  await expect(page.locator('[data-share]')).not.toBeChecked();
   await expect(page.locator('[data-share]')).toBeDisabled();
   await page.keyboard.press('Escape');
-  const before = uploads.length;
+  const before = uploads.length,
+    authRequests = requests.length;
   await page.locator('.tile-body').first().click();
   await page.locator('[data-try]').click();
   await expect(page.locator('.footer [data-notice]')).toContainText('desactivadas');
   await page.locator('.footer [data-options]').click();
   await expect(page.locator('[data-usage]')).not.toBeChecked();
   expect(uploads).toHaveLength(before);
-  expect(requests).toEqual([]);
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['lm.metrics.v1']);
+  expect(requests).toHaveLength(authRequests);
+  expect(await page.evaluate(() => localStorage.getItem('lm.visit.v1'))).toBeNull();
+  expect(await page.evaluate(() => Object.keys(sessionStorage))).toEqual([]);
 });
 for (const mode of ['GPC', 'DNT', 'rechazo anterior']) {
   test('se respeta la preferencia de privacidad · ' + mode, async ({ page }) => {
@@ -82,8 +88,14 @@ for (const mode of ['GPC', 'DNT', 'rechazo anterior']) {
 test('el lector muestra ambas páginas del PDF, texto adaptable y descarga', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  page.on('requestfailed', (request) => {
+    const url = new URL(request.url());
+    if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost')
+      errors.push(url.hostname + ' ' + request.failure()?.errorText);
+  });
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text().split('?')[0].slice(0, 120));
+    if (m.type() === 'error' && !m.text().includes('ERR_CONNECTION_REFUSED'))
+      errors.push(m.text().split('?')[0].slice(0, 120));
   });
   await page.goto('/perfil/');
   await page.locator('.read-link').click();
