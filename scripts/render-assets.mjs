@@ -35,7 +35,7 @@ try {
     await page.addStyleTag({
       content: `
       .shell { width:1070px; min-height:0 }
-      .footer, .masthead nav, .selected { display:none }
+      .footer, .masthead nav, .selected, .choice:not([hidden]) { display:none }
       .identity { font-size:29px; gap:22px }
       .masthead { height:127px }
       .intro { height:425px; grid-template-columns:54% 46%; padding-top:32px }

@@ -15,17 +15,24 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "playwright test",
+    "test:analytics": "npm run build && firebase emulators:exec --only auth,database --project demo-portafolio \"playwright test -c analytics.config.ts\"",
     "verify": "npm run format:check && npm run check && npm run build && npm test",
     "deploy": "npm run verify && firebase deploy --only hosting --project luisdev2576",
-    "assets": "npm run build && node scripts/render-assets.mjs",
+    "assets": "npm run build && node scripts/render-assets.mjs && node scripts/render-maps.mjs",
+    "maps": "npm run build && node scripts/render-maps.mjs",
     "format": "prettier --write src tests scripts *.mjs *.ts",
     "format:check": "prettier --check src tests scripts *.mjs *.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
+    "@firebase/app": "0.16.8",
+    "@firebase/auth": "1.13.13",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@lucide/astro": "1.92.0",
-    "astro": "7.5.1"
+    "astro": "7.5.1",
+    "lucide-preact": "1.92.0",
+    "pdfjs-dist": "6.5.438",
+    "preact": "11.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -33,6 +40,7 @@
     "@playwright/test": "1.66.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "sharp": "0.35.6",
     "typescript": "6.0.3"
   },
   "overrides": {

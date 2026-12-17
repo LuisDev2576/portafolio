@@ -1,0 +1,141 @@
+.choice:not([hidden]),
+.choice-actions,
+.privacy-title {
+  display: flex;
+  align-items: center;
+}
+.choice {
+  background: var(--wash);
+  padding: 11px 15px;
+  margin: 14px 0 0;
+  gap: 14px;
+  border-radius: 12px;
+  font-size: 0.895rem;
+}
+.choice > svg,
+.privacy-title > svg {
+  color: var(--accent);
+}
+.choice p {
+  flex: 1;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.choice [data-options],
+.privacy [data-forget] {
+  font-weight: 700;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.choice-actions {
+  gap: 8px;
+}
+.choice-actions button {
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  font-weight: 650;
+  border-radius: 8px;
+  padding: 8px 15px;
+  min-height: 40px;
+}
+.choice-actions button:hover,
+.choice-actions button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.choice-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.privacy {
+  position: fixed;
+  width: min(92vw, 560px);
+  max-height: 88svh;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.94rem;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+.privacy::backdrop {
+  background: #050e238a;
+}
+.privacy-title {
+  gap: 11px;
+}
+.privacy-title h2 {
+  font-size: 1.36rem;
+}
+.privacy-title button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  min-width: 34px;
+  height: 34px;
+}
+.privacy p:not(:empty) {
+  line-height: 1.54;
+  margin-top: 12px;
+}
+.privacy [data-preference] {
+  color: var(--accent);
+  font-weight: 650;
+}
+.privacy h3 {
+  margin-top: 20px;
+  font-size: 1.08rem;
+}
+.privacy .choice-actions {
+  margin: 20px 0 6px;
+}
+.privacy .choice-actions button,
+.privacy [data-forget] {
+  min-height: 44px;
+  flex: 1;
+}
+.privacy [data-forget] {
+  font-size: 0.88rem;
+}
+.footer [data-options] {
+  min-height: 44px;
+}
+.footer [data-options]:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+@media (max-width: 820px) {
+  .choice:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 12px;
+    font-size: 0.845rem;
+  }
+  .choice > svg {
+    display: none;
+  }
+  .choice-actions button {
+    flex: 1;
+    min-height: 38px;
+    padding-block: 5px;
+  }
+}
+@media (max-width: 500px) {
+  .footer {
+    flex-wrap: wrap;
+    column-gap: 14px;
+  }
+  .footer > span {
+    flex-basis: 100%;
+  }
+}
+@media print {
+  .choice:not([hidden]),
+  .privacy {
+    display: none;
+  }
+}

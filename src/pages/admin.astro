@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/dm-sans/wght.css';
+import { cover, projects } from '../data/projects';
+import '../styles/admin.css';
+const films = projects.map((p) => ({
+  id: p.slug,
+  name: p.name,
+  src: cover(p, true),
+  duration: p.duration,
+  title: p.featuredVideo?.title,
+  poster: '/media/' + p.slug + '/' + (p.featuredVideo?.detailPoster || 'fotograma.webp'),
+  url: '/media/' + p.slug + '/recorrido.mp4?v=' + p.featuredVideo?.version,
+  slides: p.slides.map((s) => s.label),
+}));
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Analítica · Luis Daniel Martínez</title>
+  </head>
+  <body>
+    <div id="admin" data-films={JSON.stringify(films)}>
+      <main class="boot">
+        <p>Preparando el acceso privado…</p>
+        <noscript>Activa JavaScript para acceder al panel.</noscript>
+      </main>
+    </div>
+    <script>
+      import { mountAdmin } from '../admin/app';
+      mountAdmin();
+    </script>
+  </body>
+</html>

@@ -4,7 +4,7 @@ import CvLink from '../components/CvLink.astro';
 import Cover from '../components/Cover.astro';
 import { author, mercadoLibre, previousRoles, profileHighlights } from '../data/site';
 import { projects, projectUrl } from '../data/projects';
-import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Radio, Tv } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, MapPin, Radio, Tv } from '@lucide/astro';
 import '../styles/profile.css';
 
 const portfolio = profileHighlights.flatMap(({ slug, tools }) => {
@@ -46,6 +46,9 @@ const portfolio = profileHighlights.flatMap(({ slug, tools }) => {
           GitHub <ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>
+      <a class="read-link" href="/leer-cv/">
+        <BookOpen size={17} aria-hidden="true" /> Leer el CV en línea
+      </a>
     </section>
     <section class="career" aria-labelledby="experiencia">
       <h2 id="experiencia">Experiencia</h2>

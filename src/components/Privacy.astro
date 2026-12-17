@@ -1,0 +1,74 @@
+---
+import { ChartNoAxesColumn, X, ShieldCheck } from '@lucide/astro';
+import '../styles/privacy.css';
+---
+
+<aside class="choice" aria-label="Preferencias de analítica" data-private data-choice hidden>
+  <ChartNoAxesColumn size={20} aria-hidden="true" />
+  <p>
+    ¿Puedo medir clics, tiempo, desplazamiento y videos para reconstruir tu visita y mejorar el
+    portafolio?{' '}
+    <button type="button" data-options>
+      Detalles
+    </button>
+  </p>
+  <div class="choice-actions">
+    <button type="button" data-refuse>
+      Rechazar
+    </button>
+    <button type="button" data-allow>
+      Aceptar
+    </button>
+  </div>
+</aside>
+<dialog class="privacy" data-private aria-labelledby="privacy-heading">
+  <div class="privacy-title">
+    <ShieldCheck size={22} aria-hidden="true" />
+    <h2 id="privacy-heading">Privacidad y analítica</h2>
+    <button type="button" data-dismiss aria-label="Cerrar preferencias">
+      <X aria-hidden="true" size={20} />
+    </button>
+  </div>
+  <p data-preference role="status"></p>
+  <p>
+    Con tu permiso, Luis Daniel Martínez puede reconstruir el orden y la duración de tus visitas a este
+    portafolio para mejorar la presentación de los proyectos. Puedes usarlo completo si rechazas.
+  </p>
+  <h3>Qué se guarda</h3>
+  <p>
+    Un identificador aleatorio de este navegador, el tipo de pantalla, la categoría del sitio de origen
+    y las páginas, secciones y controles que usas. También se miden tiempo activo, desplazamiento, zonas
+    aproximadas de clic, uso de demos, solicitudes del PDF y tramos de video reproducidos.
+  </p>
+  <p>
+    La analítica no guarda tu IP, nombre, texto escrito ni capturas de pantalla. No se puede medir qué
+    haces con el PDF descargado. Firebase procesa los datos técnicos necesarios para servir y proteger
+    el sitio.
+  </p>
+  <h3>Tu decisión</h3>
+  <p>
+    La elección se recuerda 30 días. Los recorridos se guardan en Firebase en EE. UU. y solo el
+    propietario puede consultarlos. El panel muestra los últimos 30 días y elimina registros más
+    antiguos al abrirse. Las visitas sin permiso quedan fuera del panel.
+  </p>
+  <p>
+    Puedes cambiar tu decisión en el pie de página. Rechazar detiene la medición. También puedes borrar
+    las visitas vinculadas a este navegador antes de limpiar sus datos.
+  </p>
+  <div class="choice-actions">
+    <button type="button" data-refuse>
+      Rechazar
+    </button>
+    <button type="button" data-allow>
+      Aceptar
+    </button>
+  </div>
+  <button hidden type="button" data-forget>
+    Borrar mis visitas de este navegador
+  </button>
+  <p data-feedback role="status"></p>
+</dialog>
+<script>
+  import { privacy } from '../analytics/privacy';
+  privacy();
+</script>

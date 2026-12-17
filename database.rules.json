@@ -1,0 +1,87 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "views": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && root.child('access/owner').isString() && auth.token.email == root.child('access/owner').val()",
+      ".indexOn": [
+        "updated"
+      ],
+      "$id": {
+        ".write": "(!newData.exists() && data.child('updated').isNumber() && data.child('updated').val() < now - 2592000000 && (auth != null && auth.token.firebase.sign_in_provider == 'google.com' && auth.token.email_verified == true && root.child('access/owner').isString() && auth.token.email == root.child('access/owner').val())) || (auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && $id.matches(/^[a-f0-9]{32}$/) && ((!data.exists() && (!newData.exists() || newData.child('uid').val() == auth.uid)) || (data.child('uid').val() == auth.uid && (!newData.exists() || (newData.child('uid').val() == auth.uid && newData.child('visit').val() == data.child('visit').val() && newData.child('page').val() == data.child('page').val() && newData.child('started').val() == data.child('started').val() && newData.child('seq').val() >= data.child('seq').val() && newData.child('active').val() >= data.child('active').val() && newData.child('depth').val() >= data.child('depth').val())))))",
+        ".validate": "newData.hasChildren(['uid','visit','page','started','updated','seq','active','depth','device','source','events','duration','consent']) && newData.child('updated').val() == now && newData.child('active').val() <= now - newData.child('started').val() + 300000 && newData.child('started').val() >= now - 86400000 && newData.child('started').val() <= now + 300000 && newData.child('events/0/k').val() == 'open'",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() == auth.uid"
+        },
+        "visit": {
+          ".validate": "newData.isString() && newData.val().matches(/^([a-f0-9]{32})$/)"
+        },
+        "page": {
+          ".validate": "newData.isString() && newData.val().matches(/^(home|profile|list|cv|aurea-studio|idoc|casa-sonada|dia-a-dia|funnycat)$/)"
+        },
+        "started": {
+          ".validate": "newData.isNumber()"
+        },
+        "updated": {
+          ".validate": "newData.isNumber()"
+        },
+        "seq": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+        },
+        "active": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000"
+        },
+        "depth": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "device": {
+          ".validate": "newData.isString() && newData.val().matches(/^(mobile|desktop|tablet)$/)"
+        },
+        "source": {
+          ".validate": "newData.isString() && newData.val().matches(/^(direct|github|linkedin|search|social|other|internal)$/)"
+        },
+        "consent": {
+          ".validate": "newData.val() == 1"
+        },
+        "duration": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3600000"
+        },
+        "sections": {
+          ".validate": "newData.hasChildren()",
+          "$s": {
+            ".validate": "$s.matches(/^(intro|featured|more|list|bio|work|lives|play|wm|sublime|practice|portfolio|film|gallery|summary|demo|implementation|stack|links|ai|footer|reader-[1-9]|cv-(overview|tv|skills|ai|lives|wm|sublime)|(card|preview)-(idoc|aurea-studio|casa-sonada|dia-a-dia|funnycat)|slide-[0-9]{1,2})$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000"
+          }
+        },
+        "events": {
+          "$index": {
+            ".validate": "$index.matches(/^(0|[1-9][0-9]?|1[0-9]{2}|2[0-3][0-9])$/) && newData.hasChildren(['t','k'])",
+            "k": {
+              ".validate": "newData.isString() && newData.val().matches(/^(open|leave|hide|resume|idle|depth|seen|click|play|pause|watch|seek|finish|buffer|fail|rate|sound|full|captions|close|rotate|checkpoint)$/)"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000"
+            },
+            "i": {
+              ".validate": "newData.isString() && newData.val().matches(/^([a-z][a-z0-9-]{0,31})$/)"
+            },
+            "a": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000"
+            },
+            "b": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000"
+            },
+            "c": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ export default defineConfig({
   vite: { build: { assetsInlineLimit: 0 } },
   integrations: [
     { name: 'original-cv', hooks: { 'astro:config:setup': ensureCv } },
-    sitemap(),
+    sitemap({ filter: (url) => !['/admin/', '/leer-cv/'].includes(new URL(url).pathname) }),
     {
       name: 'project-visibility',
       hooks: {

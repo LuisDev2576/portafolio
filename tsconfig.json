@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "src/**/*", "tests/**/*.ts", "playwright.config.ts"],
+  "include": [".astro/types.d.ts", "src/**/*", "tests/**/*.ts", "playwright.config.ts", "analytics.config.ts"],
   "exclude": ["dist", ".review"],
-  "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true }
+  "compilerOptions": { "noEmit": true, "allowImportingTsExtensions": true, "jsx": "react-jsx", "jsxImportSource": "preact" }
 }

@@ -12,6 +12,19 @@
 .bio {
   grid-area: bio;
 }
+.read-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 7px;
+  gap: 8px;
+  font-weight: 650;
+  color: var(--accent);
+  font-size: 0.94rem;
+}
+.read-link:hover {
+  text-decoration: underline;
+}
 .bio h1 {
   font-size: clamp(2.5rem, 5.3cqw, 3.85rem);
   line-height: 1.04;

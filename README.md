@@ -4,7 +4,7 @@
 
 ![Estudio azul, portafolio de Luis Daniel Martínez](public/assets/estudio-azul.jpg)
 
-Sitio personal de desarrollo de software. Astro genera una página HTML por proyecto. Las galerías, los videos y las demos funcionan con TypeScript en el navegador. El sitio se sirve desde Firebase Hosting, sin cuentas de visitante, servicios de seguimiento ni conexiones a los datos internos de los proyectos.
+Sitio personal de desarrollo de software. Astro genera una página HTML por proyecto. Las galerías, los videos y las demos funcionan con TypeScript en el navegador. El sitio se sirve desde Firebase Hosting. El panel privado de analítica usa Preact, Firebase Authentication y Realtime Database. Las demos son independientes de los datos internos de los proyectos.
 
 ## Qué se puede probar
 
@@ -42,6 +42,8 @@ npm run dev
 - `npm run build` genera el sitio estático en `dist/`.
 - `npm run preview` permite revisar esa compilación en local.
 - `npm run verify` comprueba el formato y los tipos, compila y ejecuta Playwright en móvil y escritorio. Incluye navegación, demos, reproducción de videos, rutas, descargas, uso sin JavaScript y comprobaciones automáticas de accesibilidad con axe.
+- `npm run test:analytics` prueba los permisos, el registro de eventos, la eliminación de visitas y el panel. Requiere Firebase CLI y Java 21. Usa exclusivamente los emuladores locales del proyecto ficticio `demo-portafolio`. La prueba inicializa y limpia su base de datos de prueba.
+- `npm run maps` regenera las vistas de referencia de los mapas de clics después de cambios de diseño. Este paso también está incluido en `npm run assets`. Vuelve a compilar para incluir los cambios en `dist/`.
 - `BASE_URL=https://luisdev2576.web.app npm test` prueba la versión pública con un perfil de navegador limpio.
 
 ## Contenido
@@ -58,10 +60,36 @@ Después de editar la portada, la animación o los proyectos, ejecuta `npm run a
 
 «Ver CV» descarga el PDF original desde el encabezado o el perfil. Firebase Hosting también redirige los enlaces anteriores al mismo archivo. El PDF es público en Hosting y se excluye del historial de Git.
 
+El [lector del CV](https://luisdev2576.web.app/leer-cv/) presenta el mismo documento con PDF.js, controles de zoom y texto adaptable. Al cambiar la estructura o la paginación del documento, revisa los marcadores de [reader.ts](src/scripts/reader.ts) y las pruebas de lectura. Para los mapas del CV se sustituye el documento por un esquema antes de generar las imágenes.
+
 Si falta `public/assets/CV_Luis_Martinez.pdf`, al iniciar el desarrollo o compilar se recupera la versión publicada y se comprueba su SHA-256 antes de guardarla. Para actualizar el CV, sustituye la copia local, ejecuta `shasum -a 256 public/assets/CV_Luis_Martinez.pdf` y actualiza la huella de [cv.ts](src/data/cv.ts). Publica desde esa misma copia del proyecto. El comando `npm run assets` conserva el PDF original.
+
+## Analítica privada
+
+Abre el [panel de administración](https://luisdev2576.web.app/admin/) con la cuenta de Google autorizada. «Explorar ejemplo» permite recorrer los informes con datos simulados en memoria, separados de la actividad real. Al entrar como administrador se desactiva la medición de este navegador.
+
+| Informe | Qué permite consultar |
+| --- | --- |
+| Resumen | Navegadores únicos y recurrentes, sesiones, procedencia, actividad reciente, lectura del CV y solicitudes del PDF. |
+| Proyectos | Aperturas, tiempo activo, profundidad, demos y paso de cada tarjeta a su ficha. |
+| Interacción | Exposición por sección, imágenes, zonas de clic por dispositivo y desplazamiento. |
+| Videos | Segundos reproducidos, cobertura sin repeticiones, saltos, última posición y reproducción desde cualquier segundo de la gráfica. |
+| Recorridos | Línea de tiempo con pausas y controles de reproducción, filtros y exportación de sesiones en CSV o de cada recorrido en JSON. |
+
+Solo se inicia el registro después de aceptar. Una señal Global Privacy Control impide activarlo. Desde «Privacidad» se puede rechazar la medición o borrar los registros asociados al navegador mientras conserve sus datos locales. Las páginas públicas siguen funcionando sin analítica.
+
+- Cada navegador que acepta usa una identidad anónima de Firebase. Un mismo visitante puede usar varios navegadores o compartir uno. La analítica no almacena IP, URL de procedencia, parámetros de consulta, texto escrito ni capturas del visitante.
+- Una sesión cambia tras 30 minutos sin actividad. El tiempo deja de sumar si la página se oculta o pasan 60 segundos sin interacción, salvo durante la reproducción visible de la película. La sección debe permanecer visible en al menos un 35 % durante un segundo acumulado. Los tiempos de secciones simultáneas se pueden solapar.
+- El recorrido se reconstruye a partir de eventos y posiciones aproximadas sobre imágenes de referencia del sitio. Una exposición no demuestra lectura. El clic de descarga tampoco permite observar lo que ocurre en el PDF una vez descargado.
+- La retención de video distingue el tiempo real de reproducción y los tramos únicos. Los avances automáticos se miden por separado. La última posición registrada de un video incompleto sirve como indicio de salida. Se desconoce su motivo.
+- Las visitas se envían por lotes, con reintentos en la pestaña. Si el navegador se cierra sin conexión o bloquea el envío, la visita puede quedar incompleta. El panel consulta cambios cada 20 segundos en primer plano. Usa la hora de Bogotá y muestra hasta 30 días. Los registros anteriores se eliminan al abrir el panel con la cuenta autorizada. No hay una tarea de borrado en segundo plano.
+
+La configuración web se obtiene de `/__/firebase/init.json` en Hosting. La cuenta de acceso se configura fuera de Git, en el nodo privado `/access/owner` de Realtime Database. Las [reglas](database.rules.json) exigen acceso con Google y correo verificado coincidente para leer `/views`. Las identidades anónimas solo pueden escribir y borrar sus propios registros. El proyecto ya tiene habilitados Google y acceso anónimo en Authentication. Para una instalación nueva hay que configurar estos proveedores y los dominios autorizados antes de publicar el panel.
 
 ## Publicación
 
 [firebase.json](firebase.json) configura las cabeceras, la caché y el directorio que sirve Hosting. Cada URL tiene su propio archivo y las rutas inexistentes reciben una respuesta 404.
 
 Con la CLI de Firebase instalada y una cuenta con acceso al proyecto `luisdev2576`, `npm run deploy` valida el sitio y publica únicamente Hosting. Es posible comprobar las cabeceras en local con `firebase emulators:start --only hosting --project luisdev2576` después de compilar. El emulador usa el puerto 5427.
+
+Si cambian las reglas de analítica, ejecuta primero `npm run test:analytics` y después `firebase deploy --only database --project luisdev2576`. Publica Hosting tras verificar que las nuevas reglas acepten el esquema de eventos. El desarrollo en localhost utiliza los emuladores en los puertos 9147 y 9148.

@@ -1,0 +1,62 @@
+---
+import { ArrowLeft, Download, Minus, Plus, Scan, FileText } from '@lucide/astro';
+import Page from '../layouts/Page.astro';
+import { cv } from '../data/cv';
+import '../styles/reader.css';
+---
+
+<Page
+  title="CV en línea"
+  section="profile"
+  description="Currículum de Luis Daniel Martínez Barrios. Experiencia y competencias en Android y Android TV."
+  noindex
+>
+  <a href="/perfil/" class="back">
+    <ArrowLeft aria-hidden="true" size={17} /> Perfil
+  </a>
+  <section class="reader" aria-label="Lector del currículum">
+    <h1>
+      Currículum<span>.</span>
+    </h1>
+    <div class="reader-tools">
+      <button type="button" data-reading hidden aria-pressed="false">
+        <FileText size={17} aria-hidden="true" />
+        <span>Texto</span>
+      </button>
+      <button type="button" data-zoom-out hidden aria-label="Alejar CV">
+        <Minus size={18} aria-hidden="true" />
+      </button>
+      <button type="button" data-fit hidden aria-label="Ajustar CV al ancho">
+        <Scan size={17} aria-hidden="true" />
+        <span>100 %</span>
+      </button>
+      <button type="button" data-zoom-in hidden aria-label="Acercar CV">
+        <Plus size={18} aria-hidden="true" />
+      </button>
+      <a href={cv.path} download={cv.filename}>
+        <Download size={17} aria-hidden="true" /> Descargar PDF
+      </a>
+    </div>
+    <p role="status" data-loading>
+      Cargando el documento…
+    </p>
+    <noscript>Puedes descargar el PDF original con el botón superior.</noscript>
+    <div class="sheets">
+      {[1, 2].map((n) => (
+        <article data-reader-page={n} aria-label={'Página ' + n}>
+          <p class="sheet-number">Página {n}</p>
+          <div class="sheet">
+            <div class="original" aria-hidden="true">
+              <canvas></canvas>
+            </div>
+            <div class="transcription sr-only"></div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Page>
+<script>
+  import { mountReader } from '../scripts/reader';
+  void mountReader();
+</script>
