@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { cv } from '../src/data/cv';
-import { combinedDuration, filmStats, visitsOf, mergeParts } from '../src/admin/stats';
+import { combinedDuration, filmStats, filmMoment, visitsOf, mergeParts } from '../src/admin/stats';
 import type { View } from '../src/analytics/model';
 
 test('el permiso es opcional y las páginas no contactan con la base antes de aceptar', async ({
@@ -146,6 +146,9 @@ test('un salto y una repetición conservan la duración real sin inflar la cober
   expect(report.retention[37]).toBe(0);
   expect(report.retention[51]).toBe(1);
   expect(report.drops[51]).toBe(1);
+  expect(filmMoment([row], 37)).toBeUndefined();
+  expect(filmMoment([row], 51)).toBe(21500);
+  expect(filmMoment([row], 51, true)).toBe(31999);
   expect(
     combinedDuration([
       [10, 25],

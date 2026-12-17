@@ -1100,6 +1100,23 @@ input[type='range'] {
   height: 100%;
   background: var(--blue);
 }
+.range-marker {
+  position: absolute;
+  height: 100%;
+  width: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+  transform: translateX(-50%);
+}
+.moment-filter button strong {
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .moment-filter button {
+    min-height: 48px;
+    padding-block: 6px;
+  }
+}
 .searchbar {
   gap: 10px;
   margin-bottom: 16px;

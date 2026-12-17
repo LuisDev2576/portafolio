@@ -69,23 +69,33 @@ function routeURL(page: Route) {
 
 export function Replay({
   visit,
+  startAt,
   close,
   others,
 }: {
   visit: Visit;
+  startAt?: number;
   close: () => void;
   others: () => void;
 }) {
   const modal = useRef<HTMLDialogElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const steps = useMemo(() => frames(visit), [visit]);
-  const [at, setAt] = useState(0),
-    [position, setPosition] = useState(0);
+  const [at, setAt] = useState(startAt ?? 0),
+    [position, setPosition] = useState(() =>
+      startAt
+        ? Math.max(
+            0,
+            steps.findLastIndex((step) => step.at <= startAt),
+          )
+        : 0,
+    );
   const [playing, play] = useState(false),
     [speed, setSpeed] = useState(4);
   const [skip, setSkip] = useState(true);
   const last = Math.max(
     steps.at(-1)?.at || 0,
+    startAt ?? 0,
     ...visit.views.map((v) => v.started - visit.started + v.active),
     1,
   );
@@ -237,7 +247,9 @@ export function Replay({
     >
       <div class="replay-head">
         <div>
-          <h2 id="visit-title">Recorrido · #{visit.name}</h2>
+          <h2 id="visit-title">
+            {visit.uid.startsWith('demo-') ? 'Ejemplo' : 'Recorrido'} · #{visit.name}
+          </h2>
           <p>
             {fullDate(visit.started)} · {devices[visit.first.device]} · {sources[visit.first.source]}
           </p>

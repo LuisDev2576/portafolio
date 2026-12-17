@@ -6,6 +6,11 @@
     "trailingSlash": true,
     "redirects": [
       {
+        "source": "/favicon.ico",
+        "destination": "/favicon.svg",
+        "type": 302
+      },
+      {
         "regex": "^/cv(/(index\\.html)?)?$",
         "destination": "/assets/CV_Luis_Martinez.pdf",
         "type": 302

@@ -73,7 +73,7 @@ Abre el [panel de administración](https://luisdev2576.web.app/admin/) con la cu
 | Resumen | Navegadores únicos y recurrentes, sesiones, procedencia, actividad reciente, lectura del CV y solicitudes del PDF. |
 | Proyectos | Aperturas, tiempo activo, profundidad, demos y paso de cada tarjeta a su ficha. |
 | Interacción | Exposición por sección, imágenes, zonas de clic por dispositivo y desplazamiento. |
-| Videos | Segundos reproducidos, cobertura sin repeticiones, saltos, última posición y reproducción desde cualquier segundo de la gráfica. |
+| Videos | Segundos reproducidos, cobertura sin repeticiones, saltos y última posición. Selecciona un segundo para ver el video o abrir las sesiones que lo reprodujeron o salieron en ese punto. |
 | Recorridos | Línea de tiempo con pausas y controles de reproducción, filtros y exportación de sesiones en CSV o de cada recorrido en JSON. |
 
 Solo se inicia el registro después de aceptar. Una señal Global Privacy Control impide activarlo. Desde «Privacidad» se puede rechazar la medición o borrar los registros asociados al navegador mientras conserve sus datos locales. Las páginas públicas siguen funcionando sin analítica.

@@ -37,7 +37,12 @@ export function monitorFilm(
       elapsed < 3000 &&
       delta <= elapsed * film.playbackRate + 320
     ) {
-      if (!span) span = emit({ k: 'watch', a: position, b: position, c: 0 });
+      if (!span) {
+        span = emit({ k: 'watch', a: position, b: position, c: 0 });
+        // El primer avance se confirma al final de la muestra. Ubicar su inicio
+        // en el reloj de la visita para poder saltar al segundo seleccionado.
+        span.t = Math.max(0, span.t - Math.round(Math.min(elapsed, delta / film.playbackRate)));
+      }
       span.b = current;
       span.c =
         (span.c || 0) + Math.max(0, Math.round(Math.min(elapsed + 45, delta / film.playbackRate)));

@@ -78,7 +78,7 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
   const [days, setDays] = useState(7),
     [device, setDevice] = useState('all');
   const [route, setRoute] = useState<Route>('home'),
-    [reader, setReader] = useState<Visit>();
+    [reader, setReader] = useState<{ visit: Visit; startAt?: number }>();
   const [filter, setFilter] = useState('all'),
     [action, setAction] = useState('all');
   const [needle, search] = useState(''),
@@ -97,7 +97,12 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
     [days, device, shown, updated],
   );
   const visits = useMemo(() => visitsOf(views), [views]);
-  const shared = { views, visits, now: updated, explore: setReader };
+  const shared = {
+    views,
+    visits,
+    now: updated,
+    explore: (visit: Visit, startAt?: number) => setReader({ visit, startAt }),
+  };
   const matching = useMemo(
     () =>
       visits.filter(
@@ -344,11 +349,12 @@ export function Dashboard({ rows, updated, error, trigger }: Props) {
       </footer>
       {reader && (
         <Replay
-          visit={reader}
+          visit={reader.visit}
+          startAt={reader.startAt}
           close={() => setReader(undefined)}
           others={() => {
             setReader(undefined);
-            journeys(undefined, reader.name);
+            journeys(undefined, reader.visit.name);
           }}
         />
       )}

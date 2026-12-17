@@ -152,10 +152,46 @@ export function filmStats(rows: View[], duration: number, now = Date.now()) {
         if (ranges.some(([a, b]) => a < (sec + 1) * 1000 && b > sec * 1000)) retention[sec]++;
       }
       const dropped = !!spans.length && !complete && !ongoing && !ended;
-      if (dropped) drops[Math.max(0, Math.min(length - 1, Math.ceil(exit / 1000) - 1))]++;
-      return { s, events, ranges, distinct, total, exit, ended, complete, ongoing, dropped };
+      const exitSecond = dropped ? Math.max(0, Math.min(length - 1, Math.ceil(exit / 1000) - 1)) : -1;
+      if (dropped) drops[exitSecond]++;
+      return {
+        s,
+        events,
+        ranges,
+        distinct,
+        total,
+        exit,
+        ended,
+        complete,
+        ongoing,
+        dropped,
+        exitSecond,
+      };
     });
   return { watches, ms, retention, drops };
+}
+// Convertir la posición del video al reloj de la sesión. Cada tramo puede tener
+// una velocidad diferente, y el mismo segundo puede haberse reproducido varias veces.
+export function filmMoment(views: View[], second: number, last = false) {
+  let result: number | undefined;
+  for (const view of views) {
+    for (const e of view.events) {
+      if (
+        e.k !== 'watch' ||
+        e.a === undefined ||
+        e.b === undefined ||
+        e.b <= e.a ||
+        e.a >= (second + 1) * 1000 ||
+        e.b <= second * 1000
+      )
+        continue;
+      const at = last ? e.b - 1 : Math.max(e.a, second * 1000);
+      const elapsed = ((e.c ?? 0) * (at - e.a)) / (e.b - e.a);
+      result = view.started + e.t + Math.max(0, last ? Math.floor(elapsed) : Math.ceil(elapsed));
+      if (!last) return result;
+    }
+  }
+  return result;
 }
 const optionNames: Record<string, string[]> = {
   finish: ['Oro', 'Plata', 'Oro rosa'],

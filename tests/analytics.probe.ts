@@ -240,11 +240,21 @@ test('la cuenta propietaria accede al panel y el ejemplo es local, navegable, re
         .poll(() => page.locator('.moment video').evaluate((v: HTMLVideoElement) => v.currentTime))
         .toBeGreaterThanOrEqual(23);
       await page.locator('.moment video').evaluate((v: HTMLVideoElement) => v.pause());
+      await page.getByRole('button', { name: /Vieron 0:23/ }).click();
       await page.locator('.segments').first().click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await expect(page.locator('.jump-pages')).toContainText('Inicio');
-      await expect(page.locator('.jump-pages')).toContainText('iDOC');
+      await expect(page.locator('.jump-pages [aria-current=page]')).toContainText('iDOC');
+      await expect(page.locator('.film-meter')).toContainText('0:23');
       await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      const dropped = page.getByRole('button', { name: /· [1-9][0-9]* salidas/ }).first();
+      await dropped.click();
+      const time = (await dropped.getAttribute('aria-label'))!.split(' ')[0];
+      await page.getByRole('button', { name: /Salieron en/ }).click();
+      await page.locator('.segments').first().click();
+      await expect(page.locator('.film-meter')).toContainText(time);
+      await page.getByRole('button', { name: 'Cerrar recorrido' }).click();
       await expect(page.getByRole('dialog')).toHaveCount(0);
     }
     if (label === 'Interacción') {

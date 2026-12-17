@@ -10,12 +10,13 @@ import {
 } from 'lucide-preact';
 import { asTime, type ProjectKey } from '../analytics/model';
 import { films, filmFor, durationOf } from './catalog';
-import { avg, filmStats, fullDate, pct, time } from './stats';
+import { avg, filmStats, filmMoment, fullDate, pct, time } from './stats';
 import { Empty, Header, Stat, Tile, type Shared } from './ui';
 
 export function Videos({ views, visits, explore, now }: Shared) {
   const [id, setId] = useState<ProjectKey>(films[0].id);
   const [selected, setSecond] = useState<number>();
+  const [filter, setFilter] = useState<'all' | 'watched' | 'exit'>('all');
   const video = useRef<HTMLVideoElement>(null);
   const film = filmFor(id)!;
   const rows = useMemo(() => views.filter((row) => row.page === id), [views, id]);
@@ -28,8 +29,27 @@ export function Videos({ views, visits, explore, now }: Shared) {
   const total = watches.length;
   const complete = watches.filter((w) => w.complete).length;
   const advancing = watches.filter((w) => w.events.some((e) => e.k === 'seek')).length;
+  const stamp = asTime(second * 1000);
+  const filtered = useMemo(
+    () =>
+      filter === 'all'
+        ? watches
+        : watches.filter((w) =>
+            filter === 'exit'
+              ? w.exitSecond === second
+              : w.ranges.some(([a, b]) => a < (second + 1) * 1000 && b > second * 1000),
+          ),
+    [watches, second, filter],
+  );
+  function openSession(w: (typeof watches)[number]) {
+    const visit = visits.find((s) => s.id === w.s.id) ?? w.s;
+    const at = filter === 'all' ? undefined : filmMoment(w.s.views, second, filter === 'exit');
+    video.current?.pause();
+    explore(visit, at === undefined ? undefined : Math.max(0, at - visit.started));
+  }
   function focusSecond(n: number) {
     setSecond(n);
+    if (filter !== 'all') setLimit(12);
     if (video.current?.getAttribute('src') && Number.isFinite(video.current.duration))
       video.current.currentTime = n;
   }
@@ -50,6 +70,7 @@ export function Videos({ views, visits, explore, now }: Shared) {
             onClick={() => {
               setId(f.id);
               setSecond(undefined);
+              setFilter('all');
               setLimit(12);
             }}
           >
@@ -223,15 +244,42 @@ export function Videos({ views, visits, explore, now }: Shared) {
       <section class="card">
         <Header
           title="Tramos por sesión"
-          note="Los huecos indican fragmentos sin reproducir. Selecciona una fila para reconstruir la visita."
+          note="Los huecos son tramos sin reproducir. Filtra por el segundo seleccionado y abre una sesión para ver lo que ocurrió en ese momento."
         />
+        {total > 0 && (
+          <div class="map-tabs moment-filter" role="group" aria-label="Sesiones por segundo">
+            {(
+              [
+                ['all', 'Todas', total],
+                ['watched', 'Vieron ' + stamp, retention[second]],
+                ['exit', 'Salieron en ' + stamp, drops[second]],
+              ] as const
+            ).map(([key, label, n]) => (
+              <button
+                key={key}
+                aria-pressed={filter === key}
+                onClick={() => {
+                  setFilter(key);
+                  setSecond(second);
+                  setLimit(12);
+                }}
+              >
+                {label} <strong>· {n}</strong>
+              </button>
+            ))}
+          </div>
+        )}
         {!total && <Empty>Los recorridos aparecerán aquí cuando alguien pulse «Ver video».</Empty>}
-        {watches.slice(0, limit).map((w) => (
-          <button
-            key={w.s.id}
-            class="segments"
-            onClick={() => explore(visits.find((s) => s.id === w.s.id) ?? w.s)}
-          >
+        {total > 0 && !filtered.length && (
+          <Empty>
+            {filter === 'exit'
+              ? 'Ninguna sesión terminó el video en este punto.'
+              : 'Ninguna sesión reprodujo este segundo.'}{' '}
+            Prueba con otro punto de la gráfica.
+          </Empty>
+        )}
+        {filtered.slice(0, limit).map((w) => (
+          <button key={w.s.id} class="segments" onClick={() => openSession(w)}>
             <span>
               <b>#{w.s.name}</b>
               <small>{fullDate(w.s.started)}</small>
@@ -246,6 +294,12 @@ export function Videos({ views, visits, explore, now }: Shared) {
                   }}
                 />
               ))}
+              {filter !== 'all' && (
+                <span
+                  class="range-marker"
+                  style={{ left: Math.min(99.7, (100 * (second * 1000 + 500)) / ms) + '%' }}
+                />
+              )}
             </span>
             <span>
               <b>{time(w.total)}</b>
@@ -265,7 +319,7 @@ export function Videos({ views, visits, explore, now }: Shared) {
             <ChevronRight size={16} />
           </button>
         ))}
-        {total > limit && (
+        {filtered.length > limit && (
           <button class="text" onClick={() => setLimit(limit + 12)}>
             Cargar más sesiones
           </button>

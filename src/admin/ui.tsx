@@ -12,7 +12,7 @@ import {
 import { asTime, devices, sources, type View, type Route } from '../analytics/model';
 import { activeNow, fullDate, routeOf, type Visit, pct, time } from './stats';
 import { filmFor } from './catalog';
-export type Explore = (s: Visit) => void;
+export type Explore = (s: Visit, startAt?: number) => void;
 export type Shared = { visits: Visit[]; views: View[]; explore: Explore; now: number };
 export function Tile({ page }: { page: Route }) {
   const f = filmFor(page);
